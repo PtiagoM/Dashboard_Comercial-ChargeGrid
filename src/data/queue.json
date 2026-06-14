@@ -1,0 +1,29 @@
+[
+  {
+    "id": "Q-001",
+    "plantId": "plant-lab-fiap",
+    "chargerId": "ev-charger-01",
+    "chargerName": "EV Charger",
+    "cardId": "CARD-009",
+    "enteredAt": "2026-06-14T18:12:00",
+    "status": "waiting"
+  },
+  {
+    "id": "Q-002",
+    "plantId": "plant-lab-fiap",
+    "chargerId": "ev-charger-01",
+    "chargerName": "EV Charger",
+    "cardId": "CARD-017",
+    "enteredAt": "2026-06-14T18:19:00",
+    "status": "waiting"
+  },
+  {
+    "id": "Q-003",
+    "plantId": "plant-lab-fiap",
+    "chargerId": "ev-charger-01",
+    "chargerName": "EV Charger",
+    "cardId": "CARD-023",
+    "enteredAt": "2026-06-14T18:31:00",
+    "status": "waiting"
+  }
+]

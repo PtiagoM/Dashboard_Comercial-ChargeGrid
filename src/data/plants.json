@@ -1,0 +1,35 @@
+[
+  {
+    "id": "plant-test",
+    "name": "teste",
+    "subtitle": "Teste",
+    "address": "",
+    "image": "/assets/sems/plants/136287ad-ae2c-4034-bb53-015701b5fe9d.jpg",
+    "status": "building",
+    "statusLabel": "Construindo",
+    "shared": false,
+    "todayGenerationKwh": 0,
+    "totalGenerationKwh": 0,
+    "pvPowerKw": null,
+    "installedPowerKw": 0,
+    "observation": "--",
+    "commercialEnabled": false
+  },
+  {
+    "id": "plant-lab-fiap",
+    "name": "LAB FIAP Eco Smart Home",
+    "shortName": "LAB FIAP Eco Smar...",
+    "address": "Av. Lins de Vasconcelos, 1222 - Cambuci, São Paulo",
+    "image": "/assets/sems/devices/charging_pile_off.b86d796d.png",
+    "status": "offline",
+    "statusLabel": "Offline",
+    "shared": true,
+    "todayGenerationKwh": 5,
+    "totalGenerationKwh": 3251.5,
+    "pvPowerKw": 0.1,
+    "installedPowerKw": 11.1,
+    "observation": "Planta de geração fotovoltaica distribuída...",
+    "commercialEnabled": true,
+    "chargeGridEnabled": true
+  }
+]

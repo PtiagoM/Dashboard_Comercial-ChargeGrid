@@ -1,0 +1,14 @@
+{
+  "plantId": "plant-lab-fiap",
+  "snapshot": {
+    "pvPowerKw": 4.8,
+    "loadPowerKw": 6.1,
+    "batterySocPercent": 73,
+    "powerMarginPercent": 24,
+    "solarAvailableKwh": 12.4,
+    "batteryAvailableKwh": 4.2,
+    "gridEnergyKwh": 6.1,
+    "highSolarGeneration": false,
+    "peakHour": true
+  }
+}

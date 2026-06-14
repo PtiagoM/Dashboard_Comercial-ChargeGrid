@@ -1,0 +1,38 @@
+import { defineConfig, devices, expect as playwrightExpect } from '@playwright/test';
+
+playwrightExpect.extend({
+  async toMatchText(locator, expected) {
+    const text = (await locator.textContent()) ?? '';
+    const pass = expected instanceof RegExp ? expected.test(text) : text.includes(expected);
+
+    return {
+      pass,
+      message: () => `esperado que "${text}" correspondesse a ${String(expected)}`
+    };
+  }
+});
+
+export default defineConfig({
+  testDir: './tests/e2e',
+  timeout: 30000,
+  expect: {
+    timeout: 5000
+  },
+  use: {
+    baseURL: 'http://127.0.0.1:5173',
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure'
+  },
+  webServer: {
+    command: 'npm run dev',
+    url: 'http://127.0.0.1:5173',
+    reuseExistingServer: !process.env.CI
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1744, height: 877 } }
+    }
+  ],
+  reporter: [['html'], ['list']]
+});

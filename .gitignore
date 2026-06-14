@@ -1,0 +1,17 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+.vite/
+
+AGENTS.md
+docs/context/
+docs/prompts/
+docs/decisions/
+_ai-context/
+codex-context/
+*.local.md
+screenshots/sems-referencia/
+public/assets/sems/icons/
+public/assets/sems/logos/
+public/assets/sems/**/.gitkeep

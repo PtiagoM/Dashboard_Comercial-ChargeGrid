@@ -1,0 +1,12 @@
+[
+  {
+    "id": "ev-charger-01",
+    "plantId": "plant-lab-fiap",
+    "name": "EV Charger",
+    "type": "ev_charger",
+    "serialNumber": "57000HPA247L0002",
+    "status": "idle",
+    "statusLabel": "Ocioso",
+    "ports": [1]
+  }
+]
