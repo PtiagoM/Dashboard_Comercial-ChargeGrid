@@ -2,6 +2,7 @@ const base = '/assets/sems';
 
 export const assets = {
   logo: `${base}/logos/goodwe_logo.9e3214c8.png`,
+  logoCollapsed: `${base}/logos/goodwe_logo_w.e0d65374.png`,
   avatar: `${base}/avatars/personal_installer.d222d640.png`,
   assistant: `${base}/icons/ai_icon_no_eye.9dad5490.png`,
   charger: `${base}/devices/charging_pile_off.b86d796d.png`,

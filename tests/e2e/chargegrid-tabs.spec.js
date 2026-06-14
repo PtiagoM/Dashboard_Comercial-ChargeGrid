@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 test('sidebar usa assets reais e alterna entre colapsada e expandida', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('goodwe-logo')).toHaveAttribute('src', /goodwe_logo/);
+  await expect(page.getByTestId('goodwe-logo-collapsed')).toHaveAttribute('src', /goodwe_logo_w\.e0d65374/);
   await expect(page.getByTestId('sidebar-plants-asset')).toHaveAttribute('src', /icon_station_over/);
   await expect(page.getByTestId('filter-asset')).toHaveAttribute('src', /icon_filters/);
   await expect(page.getByTestId('assistant-asset')).toHaveAttribute('src', /ai_icon_no_eye/);
@@ -40,4 +41,31 @@ test('guias comerciais completas são navegáveis', async ({ page }) => {
 
   await page.getByTestId('chargegrid-tab-recommendations').click();
   await expect(page.getByTestId('recommendation-card').first()).toBeVisible();
+
+  await page.getByTestId('chargegrid-tab-integration').click();
+  await expect(page.getByTestId('integration-simulated-section')).toContainText('Integração simulada');
+});
+
+test('operação comercial e síntese executiva estão conectadas', async ({ page }) => {
+  await page.goto('/#/chargegrid/overview');
+  await expect(page.getByTestId('overview-commercial-pressure')).toContainText('Pressão comercial');
+  await expect(page.getByTestId('overview-energy-condition')).toContainText('Condição energética');
+
+  await page.getByTestId('chargegrid-tab-commercial').click();
+  await expect(page.getByTestId('commercial-operation-section')).toBeVisible();
+  await expect(page.getByTestId('manager-reading')).toContainText('Leitura do gestor');
+  await expect(page.getByTestId('chart-revenue-by-charger')).toBeVisible();
+});
+
+test('energia mostra estado operacional completo e relatórios agrupados', async ({ page }) => {
+  await page.goto('/#/chargegrid/energy');
+  await expect(page.getByTestId('energy-plant-limit')).toContainText('90 kW');
+  await expect(page.getByTestId('energy-building-demand')).toContainText('54 kW');
+  await expect(page.getByTestId('energy-chargers-power')).toContainText('29 kW');
+  await expect(page.getByTestId('energy-power-margin')).toContainText('24%');
+  await expect(page.getByTestId('energy-battery-soc')).toContainText('73%');
+
+  await page.getByTestId('chargegrid-tab-reports').click();
+  await expect(page.getByTestId('report-operational-efficiency')).toContainText('Eficiência operacional');
+  await expect(page.getByTestId('report-sustainability')).toContainText('Sustentabilidade');
 });

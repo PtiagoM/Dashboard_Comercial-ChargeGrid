@@ -3,25 +3,25 @@ import plants from '../data/plants.json';
 import { formatNumber } from '../ui/format.js';
 
 const statusTabs = [
-  ['all', 'Todos', 2, null],
+  ['all', 'Todos', 1, null],
   ['new-month', 'Novo Este Mês', 0, null],
   ['working', 'Funcionando', 0, assets.icons.working],
   ['waiting', 'Aguardando', 0, assets.icons.waiting],
   ['offline', 'Offline', 1, assets.icons.offline],
   ['fault', 'Falha', 0, assets.icons.fault],
-  ['building', 'Construindo', 1, assets.icons.building]
+  ['building', 'Construindo', 0, assets.icons.building]
 ];
 
 const plantRow = (plant) => `
-  <tr data-testid="plant-row-${plant.id === 'plant-test' ? 'test' : 'lab-fiap'}">
+  <tr data-testid="plant-row-lab-fiap">
     <td><div class="plant-info">
       <img src="${plant.image}" alt="" />
       <div><div class="plant-name-line">
-        <strong data-testid="plant-name-${plant.id === 'plant-test' ? 'test' : 'lab-fiap'}">${plant.shortName ?? plant.name}</strong>
+        <strong data-testid="plant-name-lab-fiap">${plant.shortName ?? plant.name}</strong>
         ${plant.shared ? '<span class="badge badge-shared" data-testid="plant-shared-badge-lab-fiap">Partilhado</span>' : ''}
       </div><span>${plant.subtitle ?? plant.address}</span><small>▣ ${String(plant.installedPowerKw).replace('.', ',')} kW</small></div>
     </div></td>
-    <td><span class="badge badge-${plant.status}" data-testid="plant-status-${plant.id === 'plant-test' ? 'test' : 'lab-fiap'}"><img src="${assets.icons[plant.status === 'building' ? 'building' : 'offline']}" alt="" />${plant.statusLabel}</span></td>
+    <td><span class="badge badge-${plant.status}" data-testid="plant-status-lab-fiap"><img src="${assets.icons.offline}" alt="" />${plant.statusLabel}</span></td>
     <td><strong>${formatNumber(plant.todayGenerationKwh)}</strong></td>
     <td><strong>${formatNumber(plant.totalGenerationKwh)}</strong></td>
     <td><strong>${plant.pvPowerKw === null ? '--' : formatNumber(plant.pvPowerKw)}</strong></td>

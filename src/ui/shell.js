@@ -23,7 +23,8 @@ export function renderShell(content, activeRoute) {
     <div class="app-shell" data-testid="app-shell">
       <aside class="sidebar" data-testid="sidebar">
         <a class="sidebar-logo" href="#/plants" data-testid="sidebar-logo" aria-label="GoodWe SEMS+">
-          <img src="${assets.logo}" alt="GoodWe" data-testid="goodwe-logo" />
+          <img class="logo-expanded" src="${assets.logo}" alt="GoodWe" data-testid="goodwe-logo" />
+          <img class="logo-collapsed" src="${assets.logoCollapsed}" alt="GoodWe" data-testid="goodwe-logo-collapsed" />
           <small>Smart Energy Management System</small>
         </a>
         <nav>${menu}</nav>

@@ -5,4 +5,5 @@ test('recomendações determinísticas aparecem no painel', async ({ page }) => 
 
   await expect(page.getByTestId('recommendations-panel')).toBeVisible();
   await expect(page.getByTestId('recommendation-card').first()).toBeVisible();
+  await expect(page.getByTestId('recommendations-panel')).not.toContainText(/demand_control|\bqueue\b|\btariff\b|\bpayment\b|\bidle\b|\bcapacity\b/i);
 });
