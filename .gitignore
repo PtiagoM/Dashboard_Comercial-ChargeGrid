@@ -12,6 +12,6 @@ _ai-context/
 codex-context/
 *.local.md
 screenshots/sems-referencia/
-public/assets/sems/icons/
-public/assets/sems/logos/
 public/assets/sems/**/.gitkeep
+public/assets/sems/icons/*.zip
+public/assets/sems/logos/goodwe_logo_w.e0d65374.png

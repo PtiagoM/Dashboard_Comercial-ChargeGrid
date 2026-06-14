@@ -1,12 +1,8 @@
 [
-  {
-    "id": "ev-charger-01",
-    "plantId": "plant-lab-fiap",
-    "name": "EV Charger",
-    "type": "ev_charger",
-    "serialNumber": "57000HPA247L0002",
-    "status": "idle",
-    "statusLabel": "Ocioso",
-    "ports": [1]
-  }
+  { "id": "CG-EV-01", "plantId": "plant-lab-fiap", "name": "CG-EV-01", "port": 1, "status": "charging", "statusLabel": "Em carregamento", "maxPowerKw": 22, "currentPowerKw": 18.4, "linkedSessionId": "CG-1002", "todayEnergyKwh": 28.6, "estimatedRevenue": 71.2, "operationalState": "Normal" },
+  { "id": "CG-EV-02", "plantId": "plant-lab-fiap", "name": "CG-EV-02", "port": 1, "status": "available", "statusLabel": "Disponível", "maxPowerKw": 22, "currentPowerKw": 0, "linkedSessionId": null, "todayEnergyKwh": 19.8, "estimatedRevenue": 43.5, "operationalState": "Normal" },
+  { "id": "CG-EV-03", "plantId": "plant-lab-fiap", "name": "CG-EV-03", "port": 1, "status": "occupied", "statusLabel": "Ocupado", "maxPowerKw": 11, "currentPowerKw": 0, "linkedSessionId": "CG-1003", "todayEnergyKwh": 16.4, "estimatedRevenue": 32.8, "operationalState": "Aguardando liberação" },
+  { "id": "CG-EV-04", "plantId": "plant-lab-fiap", "name": "CG-EV-04", "port": 1, "status": "idle", "statusLabel": "Ocioso", "maxPowerKw": 22, "currentPowerKw": 0, "linkedSessionId": null, "todayEnergyKwh": 12.1, "estimatedRevenue": 27.4, "operationalState": "Ociosidade monitorada" },
+  { "id": "CG-EV-05", "plantId": "plant-lab-fiap", "name": "CG-EV-05", "port": 1, "status": "limited", "statusLabel": "Limitado", "maxPowerKw": 11, "currentPowerKw": 5.5, "linkedSessionId": "CG-1005", "todayEnergyKwh": 8.7, "estimatedRevenue": 22.6, "operationalState": "Limite energético ativo" },
+  { "id": "CG-EV-06", "plantId": "plant-lab-fiap", "name": "CG-EV-06", "port": 1, "status": "offline", "statusLabel": "Offline", "maxPowerKw": 22, "currentPowerKw": 0, "linkedSessionId": null, "todayEnergyKwh": 0, "estimatedRevenue": 0, "operationalState": "Inspeção programada" }
 ]
