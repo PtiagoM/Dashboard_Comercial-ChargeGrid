@@ -8,6 +8,9 @@ test('relatório comercial exibe totais consolidados', async ({ page }) => {
   await expect(page.getByTestId('report-tariff-card')).toBeVisible();
   await expect(page.getByTestId('report-queue-card')).toBeVisible();
   await expect(page.getByTestId('report-recommendations-card')).toBeVisible();
+  await expect(page.getByTestId('commercial-report-section').getByText('Disponível para análise')).toHaveCount(5);
+  await expect(page.getByTestId('commercial-report-section').getByText('Visualizar relatório')).toHaveCount(5);
+  await expect(page.getByTestId('commercial-report-section').getByText('Exportar relatório')).toHaveCount(5);
   await expect(page.getByTestId('report-total-sessions')).toBeVisible();
   await expect(page.getByTestId('report-total-energy')).toContainText('kWh');
   await expect(page.getByTestId('report-total-revenue')).toContainText('R$');

@@ -50,7 +50,7 @@ export function generateRecommendations({
     add('idle', 'warning', 'Carregador com ociosidade', 'Há vaga ocupada além da tolerância comercial.', 'Acionar regra de liberação da vaga', 'Carregadores', 'Uma sessão ultrapassou a tolerância de 15 minutos.', 'A vaga indisponível aumenta a fila e reduz receita.');
   }
   if (pendingPayments > 0) {
-    add('payment', 'info', 'Pagamentos pendentes', 'Existem sessões com pagamento simulado aguardando revisão.', 'Revisar sessões pendentes', 'Operação comercial', 'Há pagamento pendente e sessão recusada no período.', 'Valores não confirmados reduzem previsibilidade de receita.');
+    add('payment', 'info', 'Pagamentos pendentes', 'Existem sessões com status financeiro aguardando revisão.', 'Revisar sessões pendentes', 'Operação comercial', 'Há pagamento pendente e sessão recusada no período.', 'Valores não confirmados reduzem previsibilidade de receita.');
   }
   if (concentratedChargers) {
     add('capacity', 'info', 'Uso concentrado em poucos carregadores', 'Mais de 60% da energia foi entregue por dois carregadores.', 'Redistribuir sessões e avaliar expansão futura', 'Carregadores', 'Dois carregadores concentram a maior parcela de energia entregue.', 'A concentração aumenta risco operacional e indica expansão futura.');

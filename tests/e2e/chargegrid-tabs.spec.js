@@ -51,6 +51,8 @@ test('operação comercial e decisão atual estão conectadas', async ({ page })
 
   await page.getByTestId('chargegrid-tab-commercial').click();
   await expect(page.getByTestId('commercial-operation-section')).toBeVisible();
+  await expect(page.getByTestId('commercial-revenue-today')).toContainText('R$ 120,08');
+  await expect(page.getByTestId('commercial-most-profitable')).toContainText('CG-EV-02');
   await expect(page.getByTestId('manager-reading')).toContainText('Leitura do gestor');
   await expect(page.getByTestId('chart-revenue-by-charger')).toBeVisible();
   await expect(page.getByTestId('chart-revenue-by-period')).toBeVisible();
@@ -62,6 +64,9 @@ test('energia mostra decisão, demanda, dispersão e classificação estimada', 
   await expect(page.getByTestId('energy-decision-panel')).toContainText('Limitar novas sessões rápidas');
   await expect(page.getByTestId('energy-demand-visualization')).toBeVisible();
   await expect(page.getByTestId('energy-charger-scatter')).toContainText('Relação entre ocupação');
+  await expect(page.getByTestId('energy-charger-scatter')).toContainText('Baixa ocupação');
+  await expect(page.getByTestId('energy-charger-scatter')).toContainText('Alta potência');
+  await expect(page.getByTestId('energy-charger-scatter').locator('.scatter-point')).toHaveCount(6);
   await expect(page.getByTestId('energy-decision-matrix')).toContainText('Matriz de decisão operacional');
   await expect(page.getByTestId('hybrid-origin-explanation')).toContainText('Híbrida estimada indica');
   await expect(page.getByTestId('energy-plant-limit')).toContainText('90 kW');
@@ -71,9 +76,9 @@ test('energia mostra decisão, demanda, dispersão e classificação estimada', 
   await expect(page.getByTestId('energy-battery-soc')).toContainText('73%');
 
   await page.getByTestId('chargegrid-tab-reports').click();
-  await expect(page.getByTestId('report-sessions-card')).toContainText('Disponível para demonstração');
-  await expect(page.getByTestId('report-energy-card')).toContainText('Disponível para demonstração');
-  await expect(page.getByTestId('report-tariff-card')).toContainText('Disponível para demonstração');
-  await expect(page.getByTestId('report-queue-card')).toContainText('Disponível para demonstração');
-  await expect(page.getByTestId('report-recommendations-card')).toContainText('Disponível para demonstração');
+  await expect(page.getByTestId('report-sessions-card')).toContainText('Disponível para análise');
+  await expect(page.getByTestId('report-energy-card')).toContainText('Disponível para análise');
+  await expect(page.getByTestId('report-tariff-card')).toContainText('Disponível para análise');
+  await expect(page.getByTestId('report-queue-card')).toContainText('Disponível para análise');
+  await expect(page.getByTestId('report-recommendations-card')).toContainText('Disponível para análise');
 });
