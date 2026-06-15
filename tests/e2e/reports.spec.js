@@ -1,8 +1,13 @@
 import { expect, test } from '@playwright/test';
 
 test('relatório comercial exibe totais consolidados', async ({ page }) => {
-  await page.goto('/#/chargegrid');
+  await page.goto('/#/chargegrid/reports');
 
+  await expect(page.getByTestId('report-sessions-card')).toBeVisible();
+  await expect(page.getByTestId('report-energy-card')).toBeVisible();
+  await expect(page.getByTestId('report-tariff-card')).toBeVisible();
+  await expect(page.getByTestId('report-queue-card')).toBeVisible();
+  await expect(page.getByTestId('report-recommendations-card')).toBeVisible();
   await expect(page.getByTestId('report-total-sessions')).toBeVisible();
   await expect(page.getByTestId('report-total-energy')).toContainText('kWh');
   await expect(page.getByTestId('report-total-revenue')).toContainText('R$');

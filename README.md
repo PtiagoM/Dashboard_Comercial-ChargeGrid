@@ -7,13 +7,12 @@ O ChargeGrid organiza a operação comercial sobre dados energéticos e técnico
 ## Funcionalidades
 
 - Lista de plantas no padrão visual SEMS+.
-- Visão executiva com KPIs, gráficos, pressão comercial e condição energética.
-- Gestão de seis carregadores, sessões, fila e ociosidade.
-- Operação comercial com receita, tarifa, pagamentos simulados e perdas estimadas.
-- Controle inteligente de demanda e gestão sustentável de energia.
-- Relatórios comerciais, operacionais, energéticos e de infraestrutura.
+- Visão executiva com KPIs, gráficos e decisão atual do sistema.
+- Gestão de seis carregadores, sessões, fila contextual e ociosidade.
+- Operação comercial com receita comparativa, tarifa, pagamentos simulados e perdas estimadas.
+- Controle inteligente de demanda com visualização de pressão, dispersão dos carregadores e matriz de decisão.
+- Central de relatórios comerciais, energéticos, tarifários, operacionais e de recomendações.
 - Recomendações determinísticas com evidências, impactos e ações sugeridas.
-- Área de integração simulada com status, eventos e payload local.
 
 ## Arquitetura local
 
@@ -25,7 +24,7 @@ O ChargeGrid organiza a operação comercial sobre dados energéticos e técnico
 
 ## Dados simulados
 
-Sessões, pagamentos, carregadores, fila, energia, integração e recomendações são representados por dados locais e lógica determinística. Não existe comunicação real com SEMS+, carregadores ou serviços de pagamento.
+Sessões, pagamentos, carregadores, fila, energia e recomendações são representados por dados locais e lógica determinística. Não existe comunicação real com SEMS+, carregadores ou serviços de pagamento.
 
 ## Limitações
 

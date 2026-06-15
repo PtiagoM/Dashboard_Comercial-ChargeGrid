@@ -14,6 +14,7 @@ playwrightExpect.extend({
 
 export default defineConfig({
   testDir: './tests/e2e',
+  workers: 4,
   timeout: 30000,
   expect: {
     timeout: 5000

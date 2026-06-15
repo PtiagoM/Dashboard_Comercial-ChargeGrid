@@ -31,11 +31,9 @@ const tabs = [
   ['chargers', 'Carregadores'],
   ['sessions', 'Sessões'],
   ['commercial', 'Operação comercial'],
-  ['queue', 'Fila comercial'],
   ['energy', 'Energia e sustentabilidade'],
   ['reports', 'Relatórios'],
-  ['recommendations', 'Recomendações'],
-  ['integration', 'Integração simulada']
+  ['recommendations', 'Recomendações']
 ];
 
 const tone = (value) => ({
@@ -114,11 +112,17 @@ const overview = () => `
     ${kpi('kpi-energy-delivered', 'Energia entregue', `${formatNumber(report.totalEnergyKwh)} kWh`, 'sessões monitoradas')}
     ${kpi('kpi-estimated-revenue', 'Receita estimada', formatMoney(report.estimatedRevenue), 'pagamentos simulados')}
     ${kpi('kpi-average-tariff', 'Tarifa média', formatMoney(report.averageTariff), 'por kWh')}
-    ${kpi('kpi-available-chargers', 'Carregadores disponíveis', '1 / 6', 'operação comercial')}
     ${kpi('kpi-queue-size', 'Fila atual', queue.length, '35 min primeira posição', 'yellow')}
     ${kpi('kpi-demand-state', 'Estado energético', demand.state, `${energy.snapshot.powerMarginPercent}% de margem`, tone(demand.state))}
     ${kpi('kpi-energy-origin', 'Origem predominante', `${report.dominantOrigin} estimada`, 'classificação comercial', 'green')}
   </div>
+  <section class="surface content-card current-decision-panel" data-testid="overview-current-decision">
+    ${sectionHeading('Síntese conectada', 'Decisão atual do sistema', '<a href="#/chargegrid/energy">Analisar energia</a>')}
+    <div class="current-decision-layout">
+      <div class="decision-state"><span>Estado</span><strong>Atenção</strong><small>Margem energética em alerta</small></div>
+      <dl><div><dt>Fator principal</dt><dd>Fila ativa com ${queue.length} solicitações e margem disponível em ${energy.snapshot.powerMarginPercent}%.</dd></div><div><dt>Decisão aplicada</dt><dd>Manter tarifa de pico, limitar novas sessões rápidas e priorizar carregadores de 11 kW.</dd></div><div><dt>Próxima revisão</dt><dd>Na próxima atualização dos dados energéticos e comerciais.</dd></div></dl>
+    </div>
+  </section>
   <div class="overview-charts">
     <section class="surface content-card">${sectionHeading('Desempenho comercial', 'Energia entregue por carregador', '<a href="#/chargegrid/chargers">Ver carregadores</a>')}${barChart(devices, 'todayEnergyKwh', 'name', 'chart-energy-by-charger')}</section>
     <section class="surface content-card">${sectionHeading('Uso da infraestrutura', 'Ocupação dos carregadores', '<a href="#/chargegrid/chargers">Abrir operação</a>')}
@@ -129,14 +133,6 @@ const overview = () => `
   <div class="overview-previews">
     <section class="surface content-card" data-testid="commercial-sessions-section">${sectionHeading('Últimas movimentações', 'Últimas sessões', '<a href="#/chargegrid/sessions">Ver todas</a>')}${sessionsTable(sessions.slice(0, 4))}</section>
     <section class="surface content-card" data-testid="recommendations-panel">${sectionHeading('Lógica determinística', 'Recomendações principais', '<a href="#/chargegrid/recommendations">Ver todas</a>')}${recommendationCards(recommendations.slice(0, 3))}</section>
-    <div class="overview-mini-grid">
-      <section class="surface content-card" data-testid="commercial-queue-section">${sectionHeading('Gestão de espera', 'Fila comercial', '<a href="#/chargegrid/queue">Abrir fila</a>')}<div class="mini-summary"><strong>${queue.length}</strong><span>solicitações aguardando</span><small>Primeira posição: ~${queue[0].estimatedWaitMinutes} min</small></div></section>
-      <section class="surface content-card" data-testid="commercial-report-section">${sectionHeading('Consolidado', 'Resumo comercial', '<a href="#/chargegrid/reports">Abrir relatórios</a>')}<div class="mini-report">${[...reportItems.slice(0, 4), reportItems[9]].map(([id, label, value]) => `<div data-testid="${id}"><span>${label}</span><strong>${value}</strong></div>`).join('')}<span class="contract-value" data-testid="report-idle-minutes">${report.totalIdleMinutes} min</span><span class="contract-value" data-testid="report-approved-payments">${report.approvedPayments}</span><span class="contract-value" data-testid="report-pending-payments">${report.pendingPayments}</span><span class="contract-value" data-testid="report-declined-payments">${report.declinedPayments}</span></div></section>
-    </div>
-    <div class="overview-mini-grid">
-      <section class="surface content-card executive-block" data-testid="overview-commercial-pressure">${sectionHeading('Síntese executiva', 'Pressão comercial', '<a href="#/chargegrid/commercial">Abrir operação comercial</a>')}<div class="executive-metrics"><div><span>Fila</span><strong>${queue.length} usuários</strong></div><div><span>Espera média</span><strong>${formatNumber(operation.averageWaitMinutes)} min</strong></div><div><span>Alta ocupação</span><strong>${operation.highOccupancyChargers} carregadores</strong></div><div><span>Possível perda</span><strong>${formatMoney(operation.possibleQueueLoss)}</strong></div></div></section>
-      <section class="surface content-card executive-block" data-testid="overview-energy-condition">${sectionHeading('Controle de demanda', 'Condição energética', '<a href="#/chargegrid/energy">Abrir energia</a>')}<div class="executive-metrics"><div><span>Estado</span><strong>${demand.state}</strong></div><div><span>Margem</span><strong>${energy.snapshot.powerMarginPercent}%</strong></div><div><span>SOC</span><strong>${energy.snapshot.batterySocPercent}%</strong></div><div><span>Decisão</span><strong>Limitar novas sessões rápidas</strong></div></div></section>
-    </div>
   </div>`;
 
 const chargers = () => `<section class="surface content-card" data-testid="chargers-section">${sectionHeading('Infraestrutura comercial', 'Carregadores da planta', '<span class="section-badge">6 unidades</span>')}
@@ -148,74 +144,70 @@ const chargers = () => `<section class="surface content-card" data-testid="charg
   </article>`).join('')}</div></section>`;
 
 const sessionsSection = () => `<section class="surface content-card" data-testid="commercial-sessions-section">${sectionHeading('Operação comercial', 'Sessões comerciais completas', '<button class="outline-button">Exportar relatório</button>')}${sessionsTable()}</section>`;
-const queueSection = () => `<section class="surface content-card" data-testid="commercial-queue-section">${sectionHeading('Gestão de espera', 'Fila comercial', `<span class="section-badge">${queue.length} aguardando</span>`)}${queueTable()}</section>`;
 
 const commercialSection = () => `<div class="commercial-layout" data-testid="commercial-operation-section">
-  <div class="kpi-grid commercial-kpis">
+  <div class="commercial-summary-strip">
     ${kpi('commercial-revenue-today', 'Receita estimada do dia', formatMoney(operation.revenueToday), 'consolidado das sessões', 'red')}
     ${kpi('commercial-projected-revenue', 'Receita projetada do mês', formatMoney(operation.projectedMonthRevenue), 'projeção determinística')}
     ${kpi('commercial-average-ticket', 'Ticket médio por sessão', formatMoney(operation.averageTicket), 'por sessão')}
-    ${kpi('commercial-average-tariff', 'Tarifa média aplicada', formatMoney(report.averageTariff), 'por kWh')}
-    ${kpi('commercial-paid-sessions', 'Sessões pagas', operation.paidSessions, 'pagamento simulado aprovado', 'green')}
-    ${kpi('commercial-pending-sessions', 'Sessões pendentes', operation.pendingSessions, 'requer revisão', 'yellow')}
-    ${kpi('commercial-declined-sessions', 'Sessões recusadas', operation.declinedSessions, 'sessão bloqueada', 'red')}
-    ${kpi('commercial-blocked-loss', 'Perda estimada por bloqueios', formatMoney(operation.blockedLoss), 'oportunidade não convertida')}
-    ${kpi('commercial-idle-loss', 'Perda estimada por ociosidade', formatMoney(operation.idleLoss), 'tempo além da tolerância')}
     ${kpi('commercial-most-profitable', 'Carregador mais rentável', operation.mostProfitableCharger, 'maior receita estimada', 'green')}
   </div>
-  <section class="surface content-card">${sectionHeading('Desempenho financeiro', 'Receita por carregador')}${barChart(devices, 'estimatedRevenue', 'name', 'chart-revenue-by-charger')}</section>
+  <div class="commercial-analysis-grid">
+    <section class="surface content-card">${sectionHeading('Desempenho financeiro', 'Receita por carregador')}${barChart(devices, 'estimatedRevenue', 'name', 'chart-revenue-by-charger')}</section>
+    <section class="surface content-card">${sectionHeading('Conversão financeira', 'Pagamentos e perdas')}
+      <div class="payment-analysis" data-testid="commercial-payment-analysis">
+        <div class="payment-ring"><strong>${operation.paidSessions}</strong><span>sessões pagas</span></div>
+        <dl><div><dt>Pendentes</dt><dd>${operation.pendingSessions}</dd></div><div><dt>Recusadas</dt><dd>${operation.declinedSessions}</dd></div><div><dt>Perda por bloqueios</dt><dd>${formatMoney(operation.blockedLoss)}</dd></div><div><dt>Perda por ociosidade</dt><dd>${formatMoney(operation.idleLoss)}</dd></div></dl>
+      </div>
+    </section>
+  </div>
+  <section class="surface content-card">${sectionHeading('Comportamento diário', 'Receita por faixa horária')}
+    <div class="hourly-revenue-chart" data-testid="chart-revenue-by-period">${[['08h–11h',34],['11h–14h',52],['14h–17h',66],['17h–20h',100],['20h–23h',48]].map(([label, value]) => `<div><span>${label}</span><i><b style="width:${value}%"></b></i><strong>${formatMoney(operation.revenueToday * value / 300)}</strong></div>`).join('')}</div>
+  </section>
   <section class="surface content-card manager-reading" data-testid="manager-reading">${sectionHeading('Insight comercial', 'Leitura do gestor')}<p>${operation.managerReading}</p><div class="pillar-tags"><span>Controle inteligente de demanda</span><span>Tarifação e pagamento</span><span>Gestão sustentável de energia</span><span>Recomendação determinística</span></div></section>
+  <section class="surface content-card" data-testid="commercial-queue-context">${sectionHeading('Pressão de demanda', 'Fila e demanda comercial', `<span class="section-badge">${queue.length} aguardando</span>`)}${queueTable()}</section>
   <section class="surface content-card">${sectionHeading('Resultado por infraestrutura', 'Desempenho comercial por carregador')}
     <div class="table-wrap"><table class="data-table commercial-table"><thead><tr><th>Carregador</th><th>Sessões hoje</th><th>Energia entregue</th><th>Receita estimada</th><th>Taxa de ocupação</th><th>Ociosidade</th><th>Pagamentos pendentes</th><th>Situação comercial</th></tr></thead><tbody>${devices.map((device) => `<tr><td><strong>${device.id}</strong></td><td>${device.todaySessions}</td><td>${formatNumber(device.todayEnergyKwh)} kWh</td><td>${formatMoney(device.estimatedRevenue)}</td><td>${device.occupancyPercent}%</td><td>${device.idleMinutes} min</td><td>${device.pendingPayments}</td><td><span class="badge badge-${device.estimatedRevenue === 0 ? 'gray' : device.idleMinutes > 15 ? 'yellow' : 'green'}">${device.commercialStatus}</span></td></tr>`).join('')}</tbody></table></div>
   </section>
 </div>`;
 
 const energySection = () => `<div class="energy-layout">
-  <section class="surface content-card" data-testid="energy-operational-state">${sectionHeading('Controle inteligente de demanda', 'Estado energético operacional')}
-    <div class="energy-operational-grid">${[
-      ['Limite da planta', `${energy.snapshot.plantLimitKw} kW`, 'energy-plant-limit'],
-      ['Demanda atual do edifício', `${energy.snapshot.buildingDemandKw} kW`, 'energy-building-demand'],
-      ['Potência atual dos carregadores', `${energy.snapshot.chargersPowerKw} kW`, 'energy-chargers-power'],
-      ['Margem disponível', `${energy.snapshot.powerMarginPercent}%`, 'energy-power-margin'],
-      ['SOC da bateria', `${energy.snapshot.batterySocPercent}%`, 'energy-battery-soc'],
-      ['Reserva mínima da bateria', `${energy.snapshot.batteryReservePercent}%`, 'energy-battery-reserve'],
-      ['Energia solar disponível', `${energy.snapshot.pvPowerKw} kW`, 'energy-solar-available'],
-      ['Energia da rede em uso', `${energy.snapshot.gridPowerKw} kW`, 'energy-grid-power']
-    ].map(([label, value, id]) => `<article data-testid="${id}"><span>${label}</span><strong>${value}</strong></article>`).join('')}</div>
+  <section class="surface energy-decision-panel state-alert" data-testid="energy-decision-panel">
+    <div class="decision-state-large"><span>Estado energético</span><strong>${demand.state}</strong><small>Margem disponível em ${energy.snapshot.powerMarginPercent}%</small></div>
+    <div class="decision-narrative"><span class="eyebrow">Painel de decisão energética</span><h2>Limitar novas sessões rápidas e manter fila</h2><dl><div><dt>Motivo</dt><dd>Margem disponível em ${energy.snapshot.powerMarginPercent}%, demanda elevada e dois carregadores em operação.</dd></div><div><dt>Impacto</dt><dd>Reduz risco de pico e preserva a margem operacional da planta.</dd></div><div><dt>Próxima ação sugerida</dt><dd>Priorizar carregadores de 11 kW até a margem superar 30%.</dd></div></dl></div>
   </section>
-  <section class="surface content-card">${sectionHeading('Integração energética representada', 'Fluxo energético estimado')}<div class="energy-flow" data-testid="energy-flow-estimated"><div><strong>Solar/Bateria</strong><span>${energy.snapshot.pvPowerKw} kW disponíveis</span></div><b>→</b><div><strong>Carregadores</strong><span>${energy.snapshot.chargersPowerKw} kW atuais</span></div><div><strong>Rede</strong><span>${energy.snapshot.gridPowerKw} kW em uso</span></div><b>→</b><div><strong>Edifício</strong><span>${energy.snapshot.buildingDemandKw} kW de demanda base</span></div><div><strong>Bateria</strong><span>SOC ${energy.snapshot.batterySocPercent}%</span></div><b>→</b><div><strong>Reserva mínima</strong><span>${energy.snapshot.batteryReservePercent}% protegidos</span></div></div></section>
-  <section class="surface content-card decision-card" data-testid="energy-applied-decision">${sectionHeading('Motor de decisão', 'Decisão energética aplicada')}<div class="decision-grid"><div><span>Estado</span><strong>${demand.state}</strong></div><div><span>Decisão</span><strong>${operation.energyDecision}</strong></div><div><span>Motivo</span><strong>Margem entre 10% e 30%, com fila ativa e demanda elevada</strong></div><div><span>Ação sugerida</span><strong>Priorizar carregadores de 11 kW e evitar novas sessões rápidas até redução da demanda</strong></div></div></section>
-  <div class="energy-charts">
-    <section class="surface content-card">${sectionHeading('Composição estimada', 'Energia entregue por origem')}<div class="origin-composition" data-testid="energy-origin-estimated"><div class="composition-bar"><i class="solar" style="width:42%"></i><i class="hybrid" style="width:35%"></i><i class="grid" style="width:23%"></i></div><div class="origin-cards"><article><span>Solar/Bateria estimada</span><strong>42%</strong><small>26,15 kWh</small></article><article><span>Híbrida estimada</span><strong>35%</strong><small>21,79 kWh</small></article><article><span>Rede estimada</span><strong>23%</strong><small>14,32 kWh</small></article></div></div></section>
-    <section class="surface content-card">${sectionHeading('Demanda da planta', 'Distribuição de potência')}<div class="demand-bars" data-testid="energy-demand-chart"><div><span>Demanda base do edifício</span><i><b style="width:60%"></b></i><strong>54 kW</strong></div><div><span>Potência dos carregadores</span><i><b style="width:32%"></b></i><strong>29 kW</strong></div><div><span>Limite da planta</span><i><b style="width:100%"></b></i><strong>90 kW</strong></div><div><span>Margem disponível</span><i><b style="width:24%"></b></i><strong>24%</strong></div></div></section>
-  </div>
-  <section class="surface content-card">${sectionHeading('Gestão sustentável de energia', 'Indicadores de sustentabilidade')}<div class="sustainability-grid"><article><span>Energia renovável estimada usada</span><strong>${formatNumber(energy.sustainability.renewableEnergyKwh)} kWh</strong></article><article><span>Energia da rede evitada</span><strong>${formatNumber(energy.sustainability.avoidedGridEnergyKwh)} kWh</strong></article><article><span>CO₂ evitado estimado</span><strong>${formatNumber(energy.sustainability.avoidedCo2Kg)} kg</strong></article><article><span>Sessões favorecidas por alta geração solar</span><strong>${energy.sustainability.solarFavoredSessions}</strong></article><article><span>Sessões deslocadas para menor demanda</span><strong>${energy.sustainability.shiftedSessions}</strong></article></div></section>
+  <section class="surface content-card" data-testid="energy-demand-visualization">${sectionHeading('Pressão sobre a infraestrutura', 'Demanda da planta versus limite')}
+    <div class="capacity-overview"><div class="capacity-stack"><span>Uso atual: ${energy.snapshot.buildingDemandKw + energy.snapshot.chargersPowerKw} kW de ${energy.snapshot.plantLimitKw} kW</span><i><b class="building" style="width:60%"></b><b class="chargers" style="width:32%"></b></i><small><em></em>Edifício ${energy.snapshot.buildingDemandKw} kW <em></em>Carregadores ${energy.snapshot.chargersPowerKw} kW <em></em>Margem ${energy.snapshot.powerMarginPercent}%</small></div>
+      <div class="demand-comparison">${[['Limite da planta',energy.snapshot.plantLimitKw,100,'energy-plant-limit'],['Demanda base do edifício',energy.snapshot.buildingDemandKw,60,'energy-building-demand'],['Potência atual dos carregadores',energy.snapshot.chargersPowerKw,32,'energy-chargers-power'],['Energia solar disponível',energy.snapshot.pvPowerKw,36,'energy-solar-available'],['Energia da rede em uso',energy.snapshot.gridPowerKw,57,'energy-grid-power']].map(([label,value,width,id])=>`<div data-testid="${id}"><span>${label}</span><i><b style="width:${width}%"></b></i><strong>${value} kW</strong></div>`).join('')}</div>
+      <div class="capacity-facts"><div data-testid="energy-power-margin"><span>Margem disponível</span><strong>${energy.snapshot.powerMarginPercent}%</strong></div><div data-testid="energy-battery-soc"><span>SOC da bateria</span><strong>${energy.snapshot.batterySocPercent}%</strong></div><div><span>Reserva mínima</span><strong>${energy.snapshot.batteryReservePercent}%</strong></div></div>
+    </div>
+  </section>
+  <section class="surface content-card" data-testid="energy-charger-scatter">${sectionHeading('Relação entre variáveis', 'Relação entre ocupação, potência e impacto energético')}
+    <div class="scatter-layout"><div class="scatter-y-label">Potência atual (kW)</div><div class="scatter-plot">${devices.map((device) => `<button class="scatter-point status-${device.status}" style="left:${Math.max(2, device.occupancyPercent)}%;bottom:${Math.max(3, device.currentPowerKw / 22 * 88)}%;width:${20 + Math.sqrt(device.todayEnergyKwh) * 4}px;height:${20 + Math.sqrt(device.todayEnergyKwh) * 4}px" title="${device.id}: ${device.statusLabel}, ${formatNumber(device.currentPowerKw)} kW, ${device.occupancyPercent}% de ocupação, ${formatNumber(device.todayEnergyKwh)} kWh, ${formatMoney(device.estimatedRevenue)}"><span>${device.id.replace('CG-EV-','')}</span></button>`).join('')}<div class="scatter-x-label">Taxa de ocupação (%)</div></div><div class="scatter-legend">${devices.map((device)=>`<span><i class="status-${device.status}"></i>${device.id} · ${device.statusLabel}</span>`).join('')}</div></div>
+  </section>
+  <section class="surface content-card">${sectionHeading('Composição estimada', 'Composição estimada da energia entregue')}
+    <div class="origin-analysis" data-testid="energy-origin-estimated"><div class="composition-bar"><i class="solar" style="width:42%"></i><i class="hybrid" style="width:35%"></i><i class="grid" style="width:23%"></i></div><div class="origin-meaning"><article><strong>42%</strong><span>Solar/Bateria estimada</span><p>Recargas com menor impacto na rede.</p></article><article><strong>35%</strong><span>Híbrida estimada</span><p>Combinação estimada de solar/bateria e rede.</p></article><article><strong>23%</strong><span>Rede estimada</span><p>Recargas com maior dependência da rede.</p></article></div><p class="classification-note">A classificação é estimada com base nos dados energéticos da planta no período das sessões.</p><p class="hybrid-explanation" data-testid="hybrid-origin-explanation"><strong>Entender Híbrida estimada:</strong> Híbrida estimada indica que a sessão foi atendida por uma combinação estimada de energia solar/bateria e energia da rede. Essa classificação considera o comportamento energético da planta no período da recarga.</p></div>
+  </section>
+  <section class="surface content-card" data-testid="energy-decision-matrix">${sectionHeading('Lógica determinística', 'Matriz de decisão operacional')}
+    <div class="table-wrap"><table class="data-table decision-matrix"><thead><tr><th>Condição da planta</th><th>Situação dos carregadores</th><th>Decisão comercial</th><th>Impacto esperado</th></tr></thead><tbody><tr><td>Margem &gt; 30% e SOC ≥ 60%</td><td>Capacidade disponível</td><td>Liberar novas sessões e tarifa sustentável</td><td>Maior aproveitamento solar</td></tr><tr class="is-current"><td>Margem entre 10% e 30%</td><td>Manter sessões atuais</td><td>Limitar novas sessões rápidas</td><td>Preservar margem energética</td></tr><tr><td>Margem &lt; 10% ou SOC &lt; 40%</td><td>Capacidade crítica</td><td>Bloquear novas sessões comerciais e manter espera</td><td>Evitar sobrecarga</td></tr><tr><td>Alta geração solar</td><td>Capacidade renovável disponível</td><td>Incentivar recarga e aplicar desconto sustentável</td><td>Reduzir dependência da rede</td></tr></tbody></table></div>
+  </section>
+  <section class="surface content-card">${sectionHeading('Gestão sustentável de energia', 'Indicadores de sustentabilidade')}<div class="sustainability-table">${[['Energia renovável estimada usada',`${formatNumber(energy.sustainability.renewableEnergyKwh)} kWh`,'Participação solar/bateria nas sessões'],['Energia da rede evitada',`${formatNumber(energy.sustainability.avoidedGridEnergyKwh)} kWh`,'Redução estimada de consumo externo'],['CO₂ evitado estimado',`${formatNumber(energy.sustainability.avoidedCo2Kg)} kg`,'Impacto ambiental estimado'],['Sessões favorecidas por alta geração solar',energy.sustainability.solarFavoredSessions,'Melhor aproveitamento energético'],['Sessões deslocadas para menor demanda',energy.sustainability.shiftedSessions,'Alívio da demanda em pico']].map(([label,value,detail])=>`<div><span>${label}</span><strong>${value}</strong><small>${detail}</small></div>`).join('')}</div></section>
   </div>`;
 
-const reportGroup = (title, items, testId) => `<section class="surface content-card report-group" data-testid="${testId}">${sectionHeading('Análise consolidada', title)}<div class="report-grid">${items.map(([id, label, value]) => `<article class="report-item" data-testid="${id}"><span>${label}</span><strong>${value}</strong></article>`).join('')}</div></section>`;
+const reportCatalog = [
+  ['report-sessions-card','Relatório de sessões','Detalhamento comercial das recargas, pagamentos e energia entregue.',[['report-total-sessions','Sessões',report.totalSessions],['report-total-energy','Energia',`${formatNumber(report.totalEnergyKwh)} kWh`],['report-approved-payments','Aprovadas',report.approvedPayments]]],
+  ['report-energy-card','Relatório energético','Pressão da recarga sobre a planta e uso sustentável estimado.',[['report-dominant-origin','Origem predominante',`${report.dominantOrigin} estimada`],['report-renewable-energy','Renovável estimada',`${formatNumber(energy.sustainability.renewableEnergyKwh)} kWh`],['report-avoided-co2','CO₂ evitado estimado',`${formatNumber(energy.sustainability.avoidedCo2Kg)} kg`]]],
+  ['report-tariff-card','Relatório tarifário','Receita, tarifa média e conversão financeira das sessões.',[['report-total-revenue','Receita estimada',formatMoney(report.estimatedRevenue)],['report-average-tariff','Tarifa média',`${formatMoney(report.averageTariff)}/kWh`],['report-pending-payments','Pendentes',report.pendingPayments]]],
+  ['report-queue-card','Relatório de fila e ociosidade','Espera comercial, ocupação e perdas operacionais estimadas.',[['report-max-queue','Fila máxima',operation.maxQueue],['report-average-wait','Espera média',`${formatNumber(operation.averageWaitMinutes)} min`],['report-idle-minutes','Ociosidade',`${report.totalIdleMinutes} min`]]],
+  ['report-recommendations-card','Relatório de recomendações','Decisões gerenciais sugeridas a partir das regras determinísticas.',[['report-active-recommendations','Recomendações ativas',recommendations.length],['report-most-used-charger','Mais usado','CG-EV-01'],['report-underused-charger','Subutilizado','CG-EV-05']]]
+];
 const reportsSection = () => `<div class="reports-layout" data-testid="commercial-report-section">
-  ${reportGroup('Consolidação comercial', reportItems.slice(0, 7), 'report-commercial-consolidation')}
-  ${reportGroup('Eficiência operacional', [['report-average-occupancy','Ocupação média',`${formatNumber(operation.averageOccupancy)}%`],['report-max-queue','Fila máxima',operation.maxQueue],['report-average-wait','Tempo médio de espera',`${formatNumber(operation.averageWaitMinutes)} min`],['report-idle-minutes','Minutos de ociosidade',`${report.totalIdleMinutes} min`],['report-blocked-sessions','Sessões bloqueadas',operation.blockedSessions]], 'report-operational-efficiency')}
-  ${reportGroup('Sustentabilidade', [['report-dominant-origin','Origem predominante estimada',`${report.dominantOrigin} estimada`],['report-renewable-energy','Energia renovável estimada',`${formatNumber(energy.sustainability.renewableEnergyKwh)} kWh`],['report-avoided-co2','CO₂ evitado estimado',`${formatNumber(energy.sustainability.avoidedCo2Kg)} kg`],['report-avoided-grid','Energia da rede evitada',`${formatNumber(energy.sustainability.avoidedGridEnergyKwh)} kWh`]], 'report-sustainability')}
-  ${reportGroup('Infraestrutura', [['report-most-used-charger','Carregador mais usado','CG-EV-01'],['report-underused-charger','Carregador subutilizado','CG-EV-05'],['report-offline-charger','Carregador offline','CG-EV-06'],['report-expansion','Recomendação de expansão','Avaliar nova unidade rápida']], 'report-infrastructure')}
+  <section class="surface content-card">${sectionHeading('Central de relatórios', 'Relatórios disponíveis para análise')}<div class="report-catalog">${reportCatalog.map(([id,title,description,metrics])=>`<article class="report-export-card" data-testid="${id}"><div class="report-export-top"><div><span class="eyebrow">Período: hoje</span><h3>${title}</h3><p>${description}</p></div><span class="badge badge-green">Disponível para demonstração</span></div><div class="report-export-metrics">${metrics.map(([metricId,label,value])=>`<div data-testid="${metricId}"><span>${label}</span><strong>${value}</strong></div>`).join('')}</div><button class="outline-button">Visualizar relatório</button></article>`).join('')}</div></section>
 </div>`;
 const recommendationsSection = () => `<section class="surface content-card" data-testid="recommendations-panel">${sectionHeading('Regras simuladas', 'Recomendações determinísticas', `<span class="section-badge">${recommendations.length} ativas</span>`)}${recommendationCards()}</section>`;
 
-const integrationSection = () => `<div class="integration-layout" data-testid="integration-simulated-section">
-  <section class="surface content-card">${sectionHeading('Interoperabilidade representada', 'Integração simulada')}<div class="integration-status">${[['SEMS+ monitoramento','Simulado ativo'],['EV Charger status','Simulado ativo'],['Dados energéticos','JSON local'],['Gateway de pagamento','Simulado'],['Controle real do carregador','Não executado'],['OCPP/OCPI','Referência futura, não ativo'],['MODBUS/RS-485','Representado conceitualmente, sem comunicação real']].map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div></section>
-  <section class="surface content-card">${sectionHeading('Eventos representados', 'Log de eventos simulados')}<ol class="event-log">${['18:10 — SEMS+ enviou status atualizado dos carregadores.','18:12 — ChargeGrid recalculou estado energético da planta.','18:14 — Sessão CG-1002 atualizada para pagamento pendente.','18:16 — Fila comercial atingiu 3 solicitações.','18:18 — Motor de regras manteve estado Alerta.','18:20 — Recomendação gerada para redistribuição de demanda.'].map(item=>`<li>${item}</li>`).join('')}</ol></section>
-  <section class="surface content-card">${sectionHeading('Mensagem estruturada', 'Payload simulado')}<pre class="payload-card" data-testid="integration-payload">{
-  "source": "SEMS+",
-  "event": "ev_session_update",
-  "chargerId": "CG-EV-02",
-  "energyKwh": 7.11,
-  "status": "charging",
-  "timestamp": "2026-06-14T18:20:00"
-}</pre><p class="integration-note">Payload local usado apenas para representar a integração comercial. Nenhuma comunicação real é executada.</p></section>
-</div>`;
-
 export function renderChargeGridPage(activeTab = 'overview') {
-  const content = ({ overview, chargers, sessions: sessionsSection, commercial: commercialSection, queue: queueSection, energy: energySection, reports: reportsSection, recommendations: recommendationsSection, integration: integrationSection }[activeTab] ?? overview)();
+  const content = ({ overview, chargers, sessions: sessionsSection, commercial: commercialSection, energy: energySection, reports: reportsSection, recommendations: recommendationsSection }[activeTab] ?? overview)();
   return `<section class="page chargegrid-page" data-testid="page-chargegrid-dashboard">
     <div class="page-heading"><div><a href="#/plants" data-testid="chargegrid-back-to-plants">‹ Lista de plantas</a><h1 data-testid="chargegrid-title">ChargeGrid <span>Intelligence</span></h1><p data-testid="chargegrid-plant-name">LAB FIAP Eco Smart Home <i></i> Operação comercial · 6 carregadores</p></div><div class="heading-status"><span>Última atualização</span><strong>14 jun 2026, 18:42</strong><button>↻ Atualizar dados</button></div></div>
     <nav class="chargegrid-tabs" data-testid="chargegrid-tabs">${tabs.map(([id, label]) => `<a href="#/chargegrid/${id}" class="${activeTab === id ? 'is-active' : ''}" data-testid="chargegrid-tab-${id}">${label}</a>`).join('')}</nav>
