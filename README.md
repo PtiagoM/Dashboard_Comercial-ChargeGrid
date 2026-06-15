@@ -1,5 +1,13 @@
 # ChargeGrid Intelligence
 
+## Equipe
+
+* Tiago Pimentel Muniz — RM 574148
+* Gustavo Curis de Francisco — RM 569704
+* Caio César Portela França — RM 573127
+* Lourenço Borges da Silva — RM 569515
+* Davi Teodoro Novais — RM 571022
+
 ## Visão geral
 
 O **ChargeGrid Intelligence** é uma proposta de módulo comercial para gestão inteligente de recarga veicular em plantas monitoradas pelo ecossistema GoodWe.
@@ -928,16 +936,6 @@ O projeto foi estruturado para validar:
 * navegação entre telas;
 * ausência de rotas fora do escopo, como interface de motorista;
 * consistência visual e funcional do dashboard.
-
----
-
-## Equipe
-
-* Tiago Pimentel Muniz — RM 574148
-* Gustavo Curis de Francisco — RM 569704
-* Caio César Portela França — RM 573127
-* Lourenço Borges da Silva — RM 569515
-* Davi Teodoro Novais — RM 571022
 
 ---
 
