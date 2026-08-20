@@ -1,0 +1,110 @@
+:root {
+  --sems-bg-app: #0d0d0f;
+  --sems-bg-sidebar: #1f2123;
+  --sems-bg-surface: #202224;
+  --sems-bg-surface-2: #2c2d30;
+  --sems-bg-control: #3a3a3c;
+  --sems-bg-control-hover: #45464a;
+  --sems-bg-active-soft: rgba(245, 246, 248, 0.1);
+
+  --sems-text-primary: #ffffff;
+  --sems-text-secondary: rgba(245, 246, 248, 0.6);
+  --sems-text-muted: rgba(245, 246, 248, 0.5);
+  --sems-text-disabled: rgba(245, 246, 248, 0.35);
+
+  --sems-brand-red: #ff323a;
+  --sems-brand-red-hover: #ff5b61;
+  --sems-status-success: #4ecb57;
+  --sems-status-warning: #f6c443;
+  --sems-status-info: #2f86ff;
+  --sems-status-danger: #ff323a;
+  --sems-status-offline: #8c9199;
+  --sems-status-amber-bg: #70480d;
+
+  --sems-border-subtle: rgba(255, 255, 255, 0.08);
+  --sems-border-strong: rgba(255, 255, 255, 0.16);
+  --sems-divider: rgba(255, 255, 255, 0.06);
+
+  --sems-radius-xs: 2px;
+  --sems-radius-sm: 8px;
+  --sems-radius-md: 10px;
+  --sems-radius-lg: 12px;
+  --sems-radius-xl: 16px;
+  --sems-radius-pill: 100px;
+
+  --sems-shadow-nav-active: 2px 2px 6px rgba(0, 0, 0, 0.1);
+  --sems-shadow-glass: 8px 8px 16px rgba(0, 0, 0, 0.2), inset 0 0 40px rgba(255, 255, 255, 0.2);
+  --sems-shadow-panel: 0 18px 60px rgba(0, 0, 0, 0.28);
+
+  --sems-font-family: Poppins, "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --sems-font-body: 400 14px / 22px var(--sems-font-family);
+  --sems-font-title: 700 28px / 36px var(--sems-font-family);
+  --sems-font-section: 600 16px / 24px var(--sems-font-family);
+  --sems-font-metric: 600 32px / 50px var(--sems-font-family);
+  --sems-font-unit: 600 12px / 18px var(--sems-font-family);
+  --sems-font-label: 400 14px / 22px var(--sems-font-family);
+
+  --sems-space-1: 4px;
+  --sems-space-2: 8px;
+  --sems-space-3: 12px;
+  --sems-space-4: 16px;
+  --sems-space-5: 20px;
+  --sems-space-6: 24px;
+  --sems-space-8: 32px;
+  --sems-space-10: 40px;
+
+  --sems-sidebar-width: 64px;
+  --sems-sidebar-item: 48px;
+  --sems-topbar-height: 48px;
+  --sems-input-height: 36px;
+  --sems-row-height: 100px;
+}
+
+.sems-shell-reference {
+  min-height: 100vh;
+  background: var(--sems-bg-app);
+  color: var(--sems-text-primary);
+  font: var(--sems-font-body);
+}
+
+.sems-page-surface-reference {
+  background: linear-gradient(180deg, rgba(52, 53, 56, 0.92), rgba(31, 33, 35, 0.96));
+  border: 1px solid var(--sems-border-subtle);
+  border-radius: var(--sems-radius-lg);
+  box-shadow: var(--sems-shadow-panel);
+}
+
+.sems-glass-card-reference {
+  background: linear-gradient(135deg, rgba(58, 58, 60, 0.92), rgba(31, 33, 35, 0.9));
+  border: 1px solid var(--sems-border-subtle);
+  border-radius: var(--sems-radius-xl);
+  box-shadow: var(--sems-shadow-glass);
+}
+
+.sems-input-reference {
+  height: var(--sems-input-height);
+  background: var(--sems-bg-control);
+  color: var(--sems-text-primary);
+  border: 1px solid transparent;
+  border-radius: var(--sems-radius-lg);
+}
+
+.sems-primary-button-reference {
+  height: var(--sems-input-height);
+  background: var(--sems-brand-red);
+  color: var(--sems-text-primary);
+  border: 0;
+  border-radius: var(--sems-radius-lg);
+  font: 600 14px / 20px var(--sems-font-family);
+}
+
+.sems-status-chip-reference {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 3px 8px;
+  border-radius: var(--sems-radius-sm);
+  color: var(--sems-text-primary);
+  background: rgba(47, 134, 255, 0.18);
+}

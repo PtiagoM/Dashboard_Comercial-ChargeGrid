@@ -1,0 +1,2028 @@
+[
+  {
+    "label": "flow-plants-list",
+    "url": "https://semsplus.goodwe.com/#/station_monitor",
+    "body": "SEMS+ Painel Lista de usinas Lista de dispositivos Central de alarmes Central de relatórios Ferramentas de análise Centro de serviço Hub Solar Insight Lista de usinas Filtro Nova usina Todos (3) Criados este mês (1) Em operação (1) Aguardando (0) Offline (0) Falha (0) Em construção (2) Informações da usina Status da usina Geração de hoje (kWh) Geração total (kWh) Rendimento Específico (kWh/kWp) Potência FV (kW) Observação Operação Usina comercial AV 0 kW Em construção 0,00 0,00 0,00 -- f teste Teste 0 kW Em construção 0,00 0,00 0,00 -- -- LAB FIAP Eco Smart Home Compartilhado Av. Lins de Vasconcelos, 1222 - Cambuci, São Paulo - SP, 01538-001, Brazil 7,5 kW Em operação 6,60 3.604,40 1,10 0,00 Planta de geração fotovoltaica distribuída refere-se ao modo de operação de “construção e operação no local do usuário ou próximo, e implementação de“ auto-uso, excesso de energia à rede, consumo próximo e ajuste da rede elétrica ”no lado do usuário e na distribuição sistema de rede, as características das instalações de geração de energia fotovoltaica são equilibradas e ajustadas. A geração de energia fotovoltaica distribuída segue o princípio de se adaptar às condições locais, limpeza e altamente eficiente, disposição descentralizada e utilização de proximidade, aproveitando ao máximo os recursos locais de energia solar para substituir e reduzir o consumo de energia fóssil. Sem o uso de combustível, o custo operacional é muito baixo; não há partes móveis, não é fácil de danificar, a manutenção é simples, especialmente adequada para uso em condições autônomas; não produzirá nenhum desperdício, nenhuma poluição, ruído e outros riscos públicos, nenhum impacto adverso sobre o meio ambiente. Benefícios ambientais destacáveis. A geração de energia fotovoltaica distribuída é um novo tipo de geração de energia e modo de utilização abrangente de energia com amplas perspectivas de desenvolvimento. Ele pode realizar o fornecimento de energia nas proximidades sem transmissão de longa distância e evitar a perda de linhas de transmissão de longa distância. 1 15 / página Lista de usinas",
+    "rows": [
+      "Informações da usina Status da usina Geração de hoje (kWh) Geração total (kWh) Rendimento Específico (kWh/kWp) Potência FV (kW) Observação Operação",
+      "Usina comercial",
+      "AV",
+      "Em construção",
+      "Em construção",
+      "teste",
+      "Teste",
+      "Em construção",
+      "Em construção",
+      "LAB FIAP Eco Smart Home",
+      "Av. Lins de Vasconcelos, 1222 - Cambuci, São Paulo - SP, 01538-001, Brazil",
+      "Em operação",
+      "Em operação"
+    ],
+    "controls": [
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "index-module_configure_ed091",
+        "box": {
+          "x": 0,
+          "y": 940,
+          "w": 64,
+          "h": 40
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-dropdown-trigger index-module_wrap_bd690",
+        "box": {
+          "x": 1345,
+          "y": 9,
+          "w": 20,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Nome da planta, nome ou SN do dispositivo",
+        "title": null,
+        "cls": "ant-input css-1goys6g",
+        "box": {
+          "x": 235,
+          "y": 123,
+          "w": 254,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Endereço da usina",
+        "title": null,
+        "cls": "ant-input css-1goys6g",
+        "box": {
+          "x": 551,
+          "y": 123,
+          "w": 254,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Email",
+        "title": null,
+        "cls": "ant-input css-1goys6g",
+        "box": {
+          "x": 866,
+          "y": 123,
+          "w": 254,
+          "h": 22
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_e2",
+        "box": {
+          "x": 1149,
+          "y": 114,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_e2",
+        "box": {
+          "x": 1197,
+          "y": 114,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Nova usina",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-primary ant-btn-sm",
+        "box": {
+          "x": 1284,
+          "y": 116,
+          "w": 116,
+          "h": 36
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Todos (3)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab ant-tabs-tab-active",
+        "box": {
+          "x": 104,
+          "y": 164,
+          "w": 104,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Criados este mês (1)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 208,
+          "y": 164,
+          "w": 181,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Em operação (1)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 389,
+          "y": 164,
+          "w": 175,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Aguardando (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 564,
+          "y": 164,
+          "w": 174,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Offline (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 738,
+          "y": 164,
+          "w": 130,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Falha (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 867,
+          "y": 164,
+          "w": 123,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Em construção (2)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 990,
+          "y": 164,
+          "w": 189,
+          "h": 38
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text ant-btn-sm index-module_copy_7e6f8 index-module",
+        "box": {
+          "x": 355,
+          "y": 282,
+          "w": 22,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text ant-btn-sm index-module_copy_7e6f8 index-module",
+        "box": {
+          "x": 260,
+          "y": 306,
+          "w": 22,
+          "h": 24
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-typography css-1goys6g",
+        "box": {
+          "x": 1305,
+          "y": 309,
+          "w": 16,
+          "h": 16
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text ant-btn-sm index-module_copy_7e6f8 index-module",
+        "box": {
+          "x": 276,
+          "y": 383,
+          "w": 22,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text ant-btn-sm index-module_copy_7e6f8 index-module",
+        "box": {
+          "x": 278,
+          "y": 407,
+          "w": 22,
+          "h": 24
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-typography css-1goys6g",
+        "box": {
+          "x": 1305,
+          "y": 410,
+          "w": 16,
+          "h": 16
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text ant-btn-sm index-module_copy_7e6f8 index-module",
+        "box": {
+          "x": 457,
+          "y": 484,
+          "w": 22,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text ant-btn-sm index-module_copy_7e6f8 index-module",
+        "box": {
+          "x": 421,
+          "y": 508,
+          "w": 22,
+          "h": 24
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-typography css-1goys6g",
+        "box": {
+          "x": 1305,
+          "y": 511,
+          "w": 16,
+          "h": 16
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-pagination-item-link",
+        "box": {
+          "x": 1130,
+          "y": 586,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "tag": "a",
+        "text": "1",
+        "placeholder": null,
+        "title": null,
+        "cls": "",
+        "box": {
+          "x": 1171,
+          "y": 587,
+          "w": 30,
+          "h": 30
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-pagination-item-link",
+        "box": {
+          "x": 1210,
+          "y": 586,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "text": "15 / página",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-select ant-select-outlined ant-pagination-options-size-changer css-1goys6g a",
+        "box": {
+          "x": 1262,
+          "y": 586,
+          "w": 138,
+          "h": 32
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-select-selection-search-input",
+        "box": {
+          "x": 1274,
+          "y": 587,
+          "w": 114,
+          "h": 30
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text index-module_settingBtn_9df54",
+        "box": {
+          "x": 1363,
+          "y": 224,
+          "w": 30,
+          "h": 30
+        }
+      }
+    ]
+  },
+  {
+    "label": "flow-plant-detail-attempt",
+    "url": "https://semsplus.goodwe.com/#/station_monitor",
+    "body": "SEMS+ Painel Lista de usinas Lista de dispositivos Central de alarmes Central de relatórios Ferramentas de análise Centro de serviço Hub Solar Insight Lista de usinas Filtro Nova usina Todos (3) Criados este mês (1) Em operação (1) Aguardando (0) Offline (0) Falha (0) Em construção (2) Informações da usina Status da usina Geração de hoje (kWh) Geração total (kWh) Rendimento Específico (kWh/kWp) Potência FV (kW) Observação Operação Usina comercial AV 0 kW Em construção 0,00 0,00 0,00 -- f teste Teste 0 kW Em construção 0,00 0,00 0,00 -- -- LAB FIAP Eco Smart Home Compartilhado Av. Lins de Vasconcelos, 1222 - Cambuci, São Paulo - SP, 01538-001, Brazil 7,5 kW Em operação 6,60 3.604,40 1,10 0,00 Planta de geração fotovoltaica distribuída refere-se ao modo de operação de “construção e operação no local do usuário ou próximo, e implementação de“ auto-uso, excesso de energia à rede, consumo próximo e ajuste da rede elétrica ”no lado do usuário e na distribuição sistema de rede, as características das instalações de geração de energia fotovoltaica são equilibradas e ajustadas. A geração de energia fotovoltaica distribuída segue o princípio de se adaptar às condições locais, limpeza e altamente eficiente, disposição descentralizada e utilização de proximidade, aproveitando ao máximo os recursos locais de energia solar para substituir e reduzir o consumo de energia fóssil. Sem o uso de combustível, o custo operacional é muito baixo; não há partes móveis, não é fácil de danificar, a manutenção é simples, especialmente adequada para uso em condições autônomas; não produzirá nenhum desperdício, nenhuma poluição, ruído e outros riscos públicos, nenhum impacto adverso sobre o meio ambiente. Benefícios ambientais destacáveis. A geração de energia fotovoltaica distribuída é um novo tipo de geração de energia e modo de utilização abrangente de energia com amplas perspectivas de desenvolvimento. Ele pode realizar o fornecimento de energia nas proximidades sem transmissão de longa distância e evitar a perda de linhas de transmissão de longa distância. 1 15 / página",
+    "rows": [
+      "Informações da usina Status da usina Geração de hoje (kWh) Geração total (kWh) Rendimento Específico (kWh/kWp) Potência FV (kW) Observação Operação",
+      "Usina comercial",
+      "AV",
+      "Em construção",
+      "Em construção",
+      "teste",
+      "Teste",
+      "Em construção",
+      "Em construção",
+      "LAB FIAP Eco Smart Home",
+      "Av. Lins de Vasconcelos, 1222 - Cambuci, São Paulo - SP, 01538-001, Brazil",
+      "Em operação",
+      "Em operação"
+    ],
+    "controls": [
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "index-module_configure_ed091",
+        "box": {
+          "x": 0,
+          "y": 940,
+          "w": 64,
+          "h": 40
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-dropdown-trigger index-module_wrap_bd690",
+        "box": {
+          "x": 1345,
+          "y": 9,
+          "w": 20,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Nome da planta, nome ou SN do dispositivo",
+        "title": null,
+        "cls": "ant-input css-1goys6g",
+        "box": {
+          "x": 235,
+          "y": 123,
+          "w": 254,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Endereço da usina",
+        "title": null,
+        "cls": "ant-input css-1goys6g",
+        "box": {
+          "x": 551,
+          "y": 123,
+          "w": 254,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Email",
+        "title": null,
+        "cls": "ant-input css-1goys6g",
+        "box": {
+          "x": 866,
+          "y": 123,
+          "w": 254,
+          "h": 22
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_e2",
+        "box": {
+          "x": 1149,
+          "y": 114,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_e2",
+        "box": {
+          "x": 1197,
+          "y": 114,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Nova usina",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-primary ant-btn-sm",
+        "box": {
+          "x": 1284,
+          "y": 116,
+          "w": 116,
+          "h": 36
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Todos (3)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab ant-tabs-tab-active",
+        "box": {
+          "x": 104,
+          "y": 164,
+          "w": 104,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Criados este mês (1)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 208,
+          "y": 164,
+          "w": 181,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Em operação (1)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 389,
+          "y": 164,
+          "w": 175,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Aguardando (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 564,
+          "y": 164,
+          "w": 174,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Offline (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 738,
+          "y": 164,
+          "w": 130,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Falha (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 867,
+          "y": 164,
+          "w": 123,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Em construção (2)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 990,
+          "y": 164,
+          "w": 189,
+          "h": 38
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text ant-btn-sm index-module_copy_7e6f8 index-module",
+        "box": {
+          "x": 355,
+          "y": 282,
+          "w": 22,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text ant-btn-sm index-module_copy_7e6f8 index-module",
+        "box": {
+          "x": 260,
+          "y": 306,
+          "w": 22,
+          "h": 24
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-typography css-1goys6g",
+        "box": {
+          "x": 1305,
+          "y": 309,
+          "w": 16,
+          "h": 16
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text ant-btn-sm index-module_copy_7e6f8 index-module",
+        "box": {
+          "x": 276,
+          "y": 383,
+          "w": 22,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text ant-btn-sm index-module_copy_7e6f8 index-module",
+        "box": {
+          "x": 278,
+          "y": 407,
+          "w": 22,
+          "h": 24
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-typography css-1goys6g",
+        "box": {
+          "x": 1305,
+          "y": 410,
+          "w": 16,
+          "h": 16
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text ant-btn-sm index-module_copy_7e6f8 index-module",
+        "box": {
+          "x": 457,
+          "y": 484,
+          "w": 22,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text ant-btn-sm index-module_copy_7e6f8 index-module",
+        "box": {
+          "x": 421,
+          "y": 508,
+          "w": 22,
+          "h": 24
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-typography css-1goys6g",
+        "box": {
+          "x": 1305,
+          "y": 511,
+          "w": 16,
+          "h": 16
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-pagination-item-link",
+        "box": {
+          "x": 1130,
+          "y": 586,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "tag": "a",
+        "text": "1",
+        "placeholder": null,
+        "title": null,
+        "cls": "",
+        "box": {
+          "x": 1171,
+          "y": 587,
+          "w": 30,
+          "h": 30
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-pagination-item-link",
+        "box": {
+          "x": 1210,
+          "y": 586,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "text": "15 / página",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-select ant-select-outlined ant-pagination-options-size-changer css-1goys6g a",
+        "box": {
+          "x": 1262,
+          "y": 586,
+          "w": 138,
+          "h": 32
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-select-selection-search-input",
+        "box": {
+          "x": 1274,
+          "y": 587,
+          "w": 114,
+          "h": 30
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text index-module_settingBtn_9df54",
+        "box": {
+          "x": 1363,
+          "y": 224,
+          "w": 30,
+          "h": 30
+        }
+      }
+    ]
+  },
+  {
+    "label": "flow-devices-list",
+    "url": "https://semsplus.goodwe.com/#/device_monitor",
+    "body": "SEMS+ Painel Lista de usinas Lista de dispositivos Central de alarmes Central de relatórios Ferramentas de análise Centro de serviço Hub Solar Insight Lista de dispositivos Inversor Dongle Carregador veicular Inversor de terceiros Filtro Todos (1) Em operação (1) Falha (0) Em espera (0) Offline (0) Nome do dispositivo SN do dispositivo Status do dispositivo Tipo de dispositivo Potência ativa (kW) Carga diária (kWh) Descarga diária (kWh) Geração diária (kWh) Geração total (kWh) Observação Distribuidor/Instalador Operação LAB FIAP Eco Smart Home Dispositivos 1 ES LD 97500NAP25BL0008 Em operação Inversor de armazenamento de energia 0,38 2,60 2,00 6,60 1.367,90 -- Instalador GoodWe Total: 1 1 5 / página Lista de dispositivos",
+    "rows": [
+      "Nome do dispositivo SN do dispositivo Status do dispositivo Tipo de dispositivo Potência ativa (kW) Carga diária (kWh) Descarga diária (kWh) Geração diária (kWh) Geração total (kWh) Observação Distribuidor/Instalador Ope",
+      "Nome do dispositivo SN do dispositivo Status do dispositivo Tipo de dispositivo Potência ativa (kW) Carga diária (kWh) Descarga diária (kWh) Geração diária (kWh) Geração total (kWh) Observação Distribuidor/Instalador Ope",
+      "LAB FIAP Eco Smart Home",
+      "Dispositivos 1",
+      "1",
+      "ES LD",
+      "Em operação",
+      "Em operação",
+      "Instalador GoodWe"
+    ],
+    "controls": [
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "index-module_configure_ed091",
+        "box": {
+          "x": 0,
+          "y": 940,
+          "w": 64,
+          "h": 40
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-dropdown-trigger index-module_wrap_bd690",
+        "box": {
+          "x": 1345,
+          "y": 9,
+          "w": 20,
+          "h": 22
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Inversor",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab ant-tabs-tab-active",
+        "box": {
+          "x": 84,
+          "y": 94,
+          "w": 88,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Dongle",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 172,
+          "y": 94,
+          "w": 81,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Carregador veicular",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 253,
+          "y": 94,
+          "w": 173,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Inversor de terceiros",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 426,
+          "y": 94,
+          "w": 174,
+          "h": 38
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Nome da planta",
+        "title": null,
+        "cls": "ant-input css-1goys6g",
+        "box": {
+          "x": 235,
+          "y": 166,
+          "w": 287,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Nome do dispositivo, SN",
+        "title": null,
+        "cls": "ant-input css-1goys6g",
+        "box": {
+          "x": 585,
+          "y": 166,
+          "w": 287,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Email",
+        "title": null,
+        "cls": "ant-input css-1goys6g",
+        "box": {
+          "x": 934,
+          "y": 166,
+          "w": 287,
+          "h": 22
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_e2",
+        "box": {
+          "x": 1250,
+          "y": 157,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_e2",
+        "box": {
+          "x": 1298,
+          "y": 157,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Todos (1)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab ant-tabs-tab-active",
+        "box": {
+          "x": 104,
+          "y": 217,
+          "w": 101,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Em operação (1)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 205,
+          "y": 217,
+          "w": 153,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Falha (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 358,
+          "y": 217,
+          "w": 101,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Em espera (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 459,
+          "y": 217,
+          "w": 137,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Offline (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 596,
+          "y": 217,
+          "w": 108,
+          "h": 38
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-typography css-1goys6g",
+        "box": {
+          "x": 1245,
+          "y": 391,
+          "w": 16,
+          "h": 16
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-pagination-item-link",
+        "box": {
+          "x": 1135,
+          "y": 448,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "tag": "a",
+        "text": "1",
+        "placeholder": null,
+        "title": null,
+        "cls": "",
+        "box": {
+          "x": 1176,
+          "y": 449,
+          "w": 30,
+          "h": 30
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-pagination-item-link",
+        "box": {
+          "x": 1215,
+          "y": 448,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "text": "5 / página",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-select ant-select-outlined ant-pagination-options-size-changer css-1goys6g a",
+        "box": {
+          "x": 1267,
+          "y": 448,
+          "w": 133,
+          "h": 32
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-select-selection-search-input",
+        "box": {
+          "x": 1279,
+          "y": 449,
+          "w": 109,
+          "h": 30
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text index-module_settingBtn_9df54",
+        "box": {
+          "x": 1363,
+          "y": 277,
+          "w": 30,
+          "h": 30
+        }
+      }
+    ]
+  },
+  {
+    "label": "flow-device-detail-attempt",
+    "url": "https://semsplus.goodwe.com/#/device_monitor",
+    "body": "SEMS+ Painel Lista de usinas Lista de dispositivos Central de alarmes Central de relatórios Ferramentas de análise Centro de serviço Hub Solar Insight Lista de dispositivos Inversor Dongle Carregador veicular Inversor de terceiros Filtro Todos (1) Em operação (1) Falha (0) Em espera (0) Offline (0) Nome do dispositivo SN do dispositivo Status do dispositivo Tipo de dispositivo Potência ativa (kW) Carga diária (kWh) Descarga diária (kWh) Geração diária (kWh) Geração total (kWh) Observação Distribuidor/Instalador Operação LAB FIAP Eco Smart Home Dispositivos 1 ES LD 97500NAP25BL0008 Em operação Inversor de armazenamento de energia 0,38 2,60 2,00 6,60 1.367,90 -- Instalador GoodWe Total: 1 1 5 / página",
+    "rows": [
+      "Nome do dispositivo SN do dispositivo Status do dispositivo Tipo de dispositivo Potência ativa (kW) Carga diária (kWh) Descarga diária (kWh) Geração diária (kWh) Geração total (kWh) Observação Distribuidor/Instalador Ope",
+      "Nome do dispositivo SN do dispositivo Status do dispositivo Tipo de dispositivo Potência ativa (kW) Carga diária (kWh) Descarga diária (kWh) Geração diária (kWh) Geração total (kWh) Observação Distribuidor/Instalador Ope",
+      "LAB FIAP Eco Smart Home",
+      "Dispositivos 1",
+      "1",
+      "ES LD",
+      "Em operação",
+      "Em operação",
+      "Instalador GoodWe"
+    ],
+    "controls": [
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "index-module_configure_ed091",
+        "box": {
+          "x": 0,
+          "y": 940,
+          "w": 64,
+          "h": 40
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-dropdown-trigger index-module_wrap_bd690",
+        "box": {
+          "x": 1345,
+          "y": 9,
+          "w": 20,
+          "h": 22
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Inversor",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab ant-tabs-tab-active",
+        "box": {
+          "x": 84,
+          "y": 94,
+          "w": 88,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Dongle",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 172,
+          "y": 94,
+          "w": 81,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Carregador veicular",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 253,
+          "y": 94,
+          "w": 173,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Inversor de terceiros",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 426,
+          "y": 94,
+          "w": 174,
+          "h": 38
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Nome da planta",
+        "title": null,
+        "cls": "ant-input css-1goys6g",
+        "box": {
+          "x": 235,
+          "y": 166,
+          "w": 287,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Nome do dispositivo, SN",
+        "title": null,
+        "cls": "ant-input css-1goys6g",
+        "box": {
+          "x": 585,
+          "y": 166,
+          "w": 287,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Email",
+        "title": null,
+        "cls": "ant-input css-1goys6g",
+        "box": {
+          "x": 934,
+          "y": 166,
+          "w": 287,
+          "h": 22
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_e2",
+        "box": {
+          "x": 1250,
+          "y": 157,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_e2",
+        "box": {
+          "x": 1298,
+          "y": 157,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Todos (1)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab ant-tabs-tab-active",
+        "box": {
+          "x": 104,
+          "y": 217,
+          "w": 101,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Em operação (1)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 205,
+          "y": 217,
+          "w": 153,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Falha (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 358,
+          "y": 217,
+          "w": 101,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Em espera (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 459,
+          "y": 217,
+          "w": 137,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Offline (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 596,
+          "y": 217,
+          "w": 108,
+          "h": 38
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-typography css-1goys6g",
+        "box": {
+          "x": 1245,
+          "y": 391,
+          "w": 16,
+          "h": 16
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-pagination-item-link",
+        "box": {
+          "x": 1135,
+          "y": 448,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "tag": "a",
+        "text": "1",
+        "placeholder": null,
+        "title": null,
+        "cls": "",
+        "box": {
+          "x": 1176,
+          "y": 449,
+          "w": 30,
+          "h": 30
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-pagination-item-link",
+        "box": {
+          "x": 1215,
+          "y": 448,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "text": "5 / página",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-select ant-select-outlined ant-pagination-options-size-changer css-1goys6g a",
+        "box": {
+          "x": 1267,
+          "y": 448,
+          "w": 133,
+          "h": 32
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-select-selection-search-input",
+        "box": {
+          "x": 1279,
+          "y": 449,
+          "w": 109,
+          "h": 30
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text index-module_settingBtn_9df54",
+        "box": {
+          "x": 1363,
+          "y": 277,
+          "w": 30,
+          "h": 30
+        }
+      }
+    ]
+  },
+  {
+    "label": "flow-alarms-list",
+    "url": "https://semsplus.goodwe.com/#/alarm_center",
+    "body": "SEMS+ Painel Lista de usinas Lista de dispositivos Central de alarmes Central de relatórios Ferramentas de análise Centro de serviço Hub Solar Insight Central de alarmes Filtro Layout | Nenhum Hora de ocorrência Todos (79) Em ocorrência (0) Resolvidos (79) Nome do alarme Nome do dispositivo Status Nível de alarme Hora do alarme Nome da planta NS Dispositivos/Componentes Tipo de alarme Duração Tempo de recuperação Status de confirmação Operação Sem dados Central de alarmes",
+    "rows": [
+      "Filtro Layout | Nenhum Hora de ocorrência Todos (79) Em ocorrência (0) Resolvidos (79) Nome do alarme Nome do dispositivo Status Nível de alarme Hora do alarme Nome da planta NS Dispositivos/Componentes Tipo de alarme Du",
+      "Nome do alarme Nome do dispositivo Status Nível de alarme Hora do alarme Nome da planta NS Dispositivos/Componentes Tipo de alarme Duração Tempo de recuperação Status de confirmação Operação",
+      "Sem dados"
+    ],
+    "controls": [
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "index-module_configure_ed091",
+        "box": {
+          "x": 0,
+          "y": 940,
+          "w": 64,
+          "h": 40
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-dropdown-trigger index-module_wrap_bd690",
+        "box": {
+          "x": 1345,
+          "y": 9,
+          "w": 20,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Nome da planta, nome ou SN do dispositivo",
+        "title": null,
+        "cls": "ant-input css-1goys6g ant-input-outlined index-module_default_cb8a4 index-module",
+        "box": {
+          "x": 388,
+          "y": 113,
+          "w": 300,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Hora de ocorrência",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-select ant-select-outlined index-module_default_a76d4 index-module_selectWra",
+        "box": {
+          "x": 706,
+          "y": 115,
+          "w": 170,
+          "h": 34
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-select-selection-search-input",
+        "box": {
+          "x": 717,
+          "y": 115,
+          "w": 148,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-picker ant-picker-range ant-picker-borderless css-1goys6g",
+        "box": {
+          "x": 893,
+          "y": 113,
+          "w": 250,
+          "h": 38
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Data inicial",
+        "title": null,
+        "cls": "",
+        "box": {
+          "x": 904,
+          "y": 121,
+          "w": 89,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Data final",
+        "title": null,
+        "cls": "",
+        "box": {
+          "x": 1025,
+          "y": 121,
+          "w": 89,
+          "h": 22
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_3d",
+        "box": {
+          "x": 1160,
+          "y": 114,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_3d",
+        "box": {
+          "x": 1210,
+          "y": 114,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_3d",
+        "box": {
+          "x": 1360,
+          "y": 114,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Todos (79)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 104,
+          "y": 158,
+          "w": 113,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Em ocorrência (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab ant-tabs-tab-active",
+        "box": {
+          "x": 217,
+          "y": 158,
+          "w": 164,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Resolvidos (79)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 381,
+          "y": 158,
+          "w": 144,
+          "h": 38
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text index-module_settingBtn_9df54",
+        "box": {
+          "x": 1363,
+          "y": 220,
+          "w": 30,
+          "h": 30
+        }
+      }
+    ]
+  },
+  {
+    "label": "flow-alarm-detail-attempt",
+    "url": "https://semsplus.goodwe.com/#/alarm_center",
+    "body": "SEMS+ Painel Lista de usinas Lista de dispositivos Central de alarmes Central de relatórios Ferramentas de análise Centro de serviço Hub Solar Insight Central de alarmes Filtro Layout | Nenhum Hora de ocorrência Todos (79) Em ocorrência (0) Resolvidos (79) Nome do alarme Nome do dispositivo Status Nível de alarme Hora do alarme Nome da planta NS Dispositivos/Componentes Tipo de alarme Duração Tempo de recuperação Status de confirmação Operação Sem dados",
+    "rows": [
+      "Filtro Layout | Nenhum Hora de ocorrência Todos (79) Em ocorrência (0) Resolvidos (79) Nome do alarme Nome do dispositivo Status Nível de alarme Hora do alarme Nome da planta NS Dispositivos/Componentes Tipo de alarme Du",
+      "Nome do alarme Nome do dispositivo Status Nível de alarme Hora do alarme Nome da planta NS Dispositivos/Componentes Tipo de alarme Duração Tempo de recuperação Status de confirmação Operação",
+      "Sem dados"
+    ],
+    "controls": [
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "index-module_configure_ed091",
+        "box": {
+          "x": 0,
+          "y": 940,
+          "w": 64,
+          "h": 40
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-dropdown-trigger index-module_wrap_bd690",
+        "box": {
+          "x": 1345,
+          "y": 9,
+          "w": 20,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Nome da planta, nome ou SN do dispositivo",
+        "title": null,
+        "cls": "ant-input css-1goys6g ant-input-outlined index-module_default_cb8a4 index-module",
+        "box": {
+          "x": 388,
+          "y": 113,
+          "w": 300,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Hora de ocorrência",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-select ant-select-outlined index-module_default_a76d4 index-module_selectWra",
+        "box": {
+          "x": 706,
+          "y": 115,
+          "w": 170,
+          "h": 34
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-select-selection-search-input",
+        "box": {
+          "x": 717,
+          "y": 115,
+          "w": 148,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-picker ant-picker-range ant-picker-borderless css-1goys6g",
+        "box": {
+          "x": 893,
+          "y": 113,
+          "w": 250,
+          "h": 38
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Data inicial",
+        "title": null,
+        "cls": "",
+        "box": {
+          "x": 904,
+          "y": 121,
+          "w": 89,
+          "h": 22
+        }
+      },
+      {
+        "tag": "input",
+        "text": "",
+        "placeholder": "Data final",
+        "title": null,
+        "cls": "",
+        "box": {
+          "x": 1025,
+          "y": 121,
+          "w": 89,
+          "h": 22
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_3d",
+        "box": {
+          "x": 1160,
+          "y": 114,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_3d",
+        "box": {
+          "x": 1210,
+          "y": 114,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_iconButton_3d",
+        "box": {
+          "x": 1360,
+          "y": 114,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Todos (79)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 104,
+          "y": 158,
+          "w": 113,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Em ocorrência (0)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab ant-tabs-tab-active",
+        "box": {
+          "x": 217,
+          "y": 158,
+          "w": 164,
+          "h": 38
+        }
+      },
+      {
+        "tag": "div",
+        "text": "Resolvidos (79)",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-tabs-tab",
+        "box": {
+          "x": 381,
+          "y": 158,
+          "w": 144,
+          "h": 38
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-text index-module_settingBtn_9df54",
+        "box": {
+          "x": 1363,
+          "y": 220,
+          "w": 30,
+          "h": 30
+        }
+      }
+    ]
+  },
+  {
+    "label": "flow-reports-list",
+    "url": "https://semsplus.goodwe.com/#/report_center",
+    "body": "SEMS+ Painel Lista de usinas Lista de dispositivos Central de alarmes Central de relatórios Ferramentas de análise Centro de serviço Hub Solar Insight Central de relatórios Não inscrito Meus relatórios Relatório da usina \"Relatório de geração e receita Relatório de comparação de várias usinas\" Relatório do inversor \"Relatório de dados de operação do inversor Relatório comparativo de múltiplos dispositivos\" Central de relatórios",
+    "rows": [
+      "Relatório da usina \"Relatório de geração e receita Relatório de comparação de várias usinas\" Relatório do inversor \"Relatório de dados de operação do inversor Relatório comparativo de múltiplos dispositivos\"",
+      "Relatório da usina \"Relatório de geração e receita Relatório de comparação de várias usinas\"",
+      "Relatório do inversor \"Relatório de dados de operação do inversor Relatório comparativo de múltiplos dispositivos\""
+    ],
+    "controls": [
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "index-module_configure_ed091",
+        "box": {
+          "x": 0,
+          "y": 940,
+          "w": 64,
+          "h": 40
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-dropdown-trigger index-module_wrap_bd690",
+        "box": {
+          "x": 1345,
+          "y": 9,
+          "w": 20,
+          "h": 22
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-switch css-1goys6g",
+        "box": {
+          "x": 1308,
+          "y": 67,
+          "w": 44,
+          "h": 22
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_btn_c873d",
+        "box": {
+          "x": 1380,
+          "y": 60,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Meus relatórios",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default index-module_reportBtn_827ab",
+        "box": {
+          "x": 1227,
+          "y": 124,
+          "w": 173,
+          "h": 40
+        }
+      }
+    ]
+  },
+  {
+    "label": "flow-report-card-attempt",
+    "url": "https://semsplus.goodwe.com/#/report_center",
+    "body": "SEMS+ Painel Lista de usinas Lista de dispositivos Central de alarmes Central de relatórios Ferramentas de análise Centro de serviço Hub Solar Insight Central de relatórios Não inscrito Meus relatórios Relatório da usina \"Relatório de geração e receita Relatório de comparação de várias usinas\" Relatório do inversor \"Relatório de dados de operação do inversor Relatório comparativo de múltiplos dispositivos\"",
+    "rows": [
+      "Relatório da usina \"Relatório de geração e receita Relatório de comparação de várias usinas\" Relatório do inversor \"Relatório de dados de operação do inversor Relatório comparativo de múltiplos dispositivos\"",
+      "Relatório da usina \"Relatório de geração e receita Relatório de comparação de várias usinas\"",
+      "Relatório do inversor \"Relatório de dados de operação do inversor Relatório comparativo de múltiplos dispositivos\""
+    ],
+    "controls": [
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "index-module_configure_ed091",
+        "box": {
+          "x": 0,
+          "y": 940,
+          "w": 64,
+          "h": 40
+        }
+      },
+      {
+        "tag": "a",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-dropdown-trigger index-module_wrap_bd690",
+        "box": {
+          "x": 1345,
+          "y": 9,
+          "w": 20,
+          "h": 22
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-switch css-1goys6g",
+        "box": {
+          "x": 1308,
+          "y": 67,
+          "w": 44,
+          "h": 22
+        }
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default ant-btn-icon-only index-module_btn_c873d",
+        "box": {
+          "x": 1380,
+          "y": 60,
+          "w": 40,
+          "h": 36
+        }
+      },
+      {
+        "tag": "button",
+        "text": "Meus relatórios",
+        "placeholder": null,
+        "title": null,
+        "cls": "ant-btn css-1goys6g ant-btn-default index-module_reportBtn_827ab",
+        "box": {
+          "x": 1227,
+          "y": 124,
+          "w": 173,
+          "h": 40
+        }
+      }
+    ]
+  }
+]
