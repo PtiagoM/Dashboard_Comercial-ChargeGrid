@@ -1,28 +1,38 @@
 import { expect, test } from '@playwright/test';
 
-test('dashboard ChargeGrid exibe KPIs comerciais', async ({ page }) => {
-  await page.goto('/#/chargegrid');
+async function login(page, email, password) {
+  await page.goto('/#/logout');
+  await page.goto('/#/login');
+  await page.getByTestId('login-email').fill(email);
+  await page.getByTestId('login-password').fill(password);
+  await page.getByTestId('login-submit').click();
+}
 
-  await expect(page.getByTestId('page-chargegrid-dashboard')).toBeVisible();
-  await expect(page.getByTestId('kpi-active-sessions')).toBeVisible();
-  await expect(page.getByTestId('kpi-energy-delivered')).toBeVisible();
-  await expect(page.getByTestId('kpi-estimated-revenue')).toBeVisible();
-  await expect(page.getByTestId('kpi-average-tariff')).toBeVisible();
-  await expect(page.getByTestId('kpi-queue-size')).toBeVisible();
-  await expect(page.getByTestId('kpi-demand-state')).toBeVisible();
-  await expect(page.getByTestId('kpi-energy-origin')).toContainText('estimada');
-  await expect(page.getByTestId('chargegrid-plant-name')).toContainText('Operação comercial ativa');
-  await expect(page.getByTestId('chargegrid-plant-name')).toContainText('Estado energético: Alerta');
-  await expect(page.getByTestId('chargegrid-plant-name')).toContainText('Fila: 3 solicitações');
-  await expect(page.getByTestId('kpi-estimated-revenue')).not.toContainText('simulado');
+test('MVP exibe visão executiva com indicadores essenciais', async ({ page }) => {
+  await login(page, 'goodwe@teste.com', 'teste');
+
+  await expect(page).toHaveURL(/#\/mvp\/overview/);
+  await expect(page.getByTestId('mvp-overview-panel')).toBeVisible();
+  await expect(page.getByTestId('mvp-overview-kpis')).toBeVisible();
+  await expect(page.getByTestId('mvp-kpi-available')).toBeVisible();
+  await expect(page.getByTestId('mvp-kpi-inuse')).toBeVisible();
+  await expect(page.getByTestId('mvp-kpi-active-sessions')).toBeVisible();
+  await expect(page.getByTestId('mvp-kpi-demand-state')).toBeVisible();
+  await expect(page.getByTestId('mvp-overview-recommendation')).toContainText('Fila atual');
 });
 
-test('dashboard exibe decisão atual, sessões e recomendações', async ({ page }) => {
-  await page.goto('/#/chargegrid');
+test('MVP mostra carregadores, sessões e tarifação', async ({ page }) => {
+  await login(page, 'goodwe@teste.com', 'teste');
 
-  await expect(page.getByTestId('overview-current-decision')).toBeVisible();
-  await expect(page.getByTestId('overview-current-decision')).toContainText('preserva margem e reduz risco de pico');
-  await expect(page.getByTestId('commercial-sessions-section')).toBeVisible();
-  await expect(page.getByTestId('commercial-sessions-table')).toBeVisible();
-  await expect(page.getByTestId('recommendations-panel')).toBeVisible();
+  await page.goto('/#/mvp/chargers');
+  await expect(page.getByTestId('mvp-chargers-panel')).toBeVisible();
+  await expect(page.getByTestId('mvp-charger-detail')).toBeVisible();
+
+  await page.goto('/#/mvp/sessions');
+  await expect(page.getByTestId('mvp-sessions-active')).toBeVisible();
+  await expect(page.getByTestId('mvp-sessions-finished')).toBeVisible();
+
+  await page.goto('/#/mvp/pricing');
+  await expect(page.getByTestId('mvp-pricing-panel')).toBeVisible();
+  await expect(page.getByTestId('mvp-payments-table')).toBeVisible();
 });

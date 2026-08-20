@@ -1,19 +1,28 @@
 import { expect, test } from '@playwright/test';
 
-test('relatório comercial exibe totais consolidados', async ({ page }) => {
-  await page.goto('/#/chargegrid/reports');
+async function login(page, email, password) {
+  await page.goto('/#/logout');
+  await page.goto('/#/login');
+  await page.getByTestId('login-email').fill(email);
+  await page.getByTestId('login-password').fill(password);
+  await page.getByTestId('login-submit').click();
+}
 
-  await expect(page.getByTestId('report-sessions-card')).toBeVisible();
-  await expect(page.getByTestId('report-energy-card')).toBeVisible();
-  await expect(page.getByTestId('report-tariff-card')).toBeVisible();
-  await expect(page.getByTestId('report-queue-card')).toBeVisible();
-  await expect(page.getByTestId('report-recommendations-card')).toBeVisible();
-  await expect(page.getByTestId('commercial-report-section').getByText('Disponível para análise')).toHaveCount(5);
-  await expect(page.getByTestId('commercial-report-section').getByText('Visualizar relatório')).toHaveCount(5);
-  await expect(page.getByTestId('commercial-report-section').getByText('Exportar relatório')).toHaveCount(5);
-  await expect(page.getByTestId('report-total-sessions')).toBeVisible();
-  await expect(page.getByTestId('report-total-energy')).toContainText('kWh');
-  await expect(page.getByTestId('report-total-revenue')).toContainText('R$');
-  await expect(page.getByTestId('report-average-tariff')).toContainText('R$');
-  await expect(page.getByTestId('report-dominant-origin')).toContainText('estimada');
+test('MVP exibe relatórios e tarifação detalhada', async ({ page }) => {
+  await login(page, 'estabelecimento@teste.com', 'teste');
+
+  await page.goto('/#/mvp/reports');
+  await expect(page.getByTestId('mvp-reports-panel')).toBeVisible();
+
+  await page.goto('/#/mvp/pricing');
+  await expect(page.getByTestId('mvp-pricing-panel')).toBeVisible();
+  await expect(page.getByTestId('mvp-payments-table')).toBeVisible();
+});
+
+test('MVP exibe sessões e histórico consolidado', async ({ page }) => {
+  await login(page, 'goodwe@teste.com', 'teste');
+  await page.goto('/#/mvp/sessions');
+
+  await expect(page.getByTestId('mvp-sessions-active')).toBeVisible();
+  await expect(page.getByTestId('mvp-sessions-finished')).toBeVisible();
 });

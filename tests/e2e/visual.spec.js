@@ -1,7 +1,15 @@
 import { expect, test } from '@playwright/test';
 
-test('screenshot da Lista de plantas para comparação visual', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByTestId('page-plants')).toBeVisible();
-  await expect(page).toHaveScreenshot('lista-plantas-generated.png', { fullPage: true, maxDiffPixelRatio: 0.08 });
+test('smoke das experiências Login, Quick e Drive', async ({ page }) => {
+  await page.goto('/#/login');
+  await expect(page.getByTestId('auth-shell')).toBeVisible();
+
+  await page.goto('/#/quick/charger/CG-FIAP-05');
+  await expect(page.getByTestId('quick-shell')).toBeVisible();
+
+  await page.goto('/#/login');
+  await page.getByTestId('login-email').fill('usuario@teste.com');
+  await page.getByTestId('login-password').fill('teste');
+  await page.getByTestId('login-submit').click();
+  await expect(page.getByTestId('driver-shell')).toBeVisible();
 });

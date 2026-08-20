@@ -1,24 +1,47 @@
 import { expect, test } from '@playwright/test';
 
-test('navega para ChargeGrid pelo menu lateral', async ({ page }) => {
-  await page.goto('/');
-  await page.getByTestId('sidebar-chargegrid').click();
+async function login(page, email, password) {
+  await page.goto('/#/logout');
+  await page.goto('/#/login');
+  await page.getByTestId('login-email').fill(email);
+  await page.getByTestId('login-password').fill(password);
+  await page.getByTestId('login-submit').click();
+}
 
-  await expect(page.getByTestId('page-chargegrid-dashboard')).toBeVisible();
-  await expect(page.getByTestId('chargegrid-title')).toContainText('ChargeGrid');
-  await expect(page.getByTestId('chargegrid-plant-name')).toContainText('LAB FIAP Eco Smart Home');
+test('cada conta demo entra no ambiente correto', async ({ page }) => {
+  await login(page, 'goodwe@teste.com', 'teste');
+  await expect(page).toHaveURL(/#\/mvp\/overview/);
+
+  await page.goto('/#/logout');
+  await login(page, 'estabelecimento@teste.com', 'teste');
+  await expect(page).toHaveURL(/#\/mvp\/overview/);
+
+  await page.goto('/#/logout');
+  await login(page, 'usuario@teste.com', 'teste');
+  await expect(page).toHaveURL(/#\/drive\/home/);
 });
 
-test('navega para ChargeGrid pelo atalho da planta comercial', async ({ page }) => {
-  await page.goto('/');
-  await page.getByTestId('plant-chargegrid-shortcut').click();
+test('guardas de rota impedem acesso entre perfis', async ({ page }) => {
+  await login(page, 'usuario@teste.com', 'teste');
+  await expect(page).toHaveURL(/#\/drive\/home/);
 
-  await expect(page.getByTestId('page-chargegrid-dashboard')).toBeVisible();
-  await expect(page.getByTestId('chargegrid-plant-name')).toContainText('LAB FIAP Eco Smart Home');
-});
+  await page.goto('/#/mvp/overview');
+  await expect(page).toHaveURL(/#\/drive\/home/);
 
-test('planta teste não existe mais', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByTestId('plant-row-test')).toHaveCount(0);
-  await expect(page.getByText('teste', { exact: true })).toHaveCount(0);
+  await page.goto('/#/goodwe/overview');
+  await expect(page).toHaveURL(/#\/drive\/home/);
+
+  await page.goto('/#/logout');
+  await login(page, 'goodwe@teste.com', 'teste');
+  await page.goto('/#/drive/home');
+  await expect(page).toHaveURL(/#\/mvp\/overview/);
+
+  await page.goto('/#/logout');
+  await login(page, 'estabelecimento@teste.com', 'teste');
+
+  await page.goto('/#/mvp/establishments');
+  await expect(page).toHaveURL(/#\/mvp\/overview/);
+
+  await page.goto('/#/mvp/location?est=est-mercadox&loc=loc-mercadox-pinheiros');
+  await expect(page).toHaveURL(/#\/mvp\/overview/);
 });
