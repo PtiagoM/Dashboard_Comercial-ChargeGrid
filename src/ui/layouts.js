@@ -4,15 +4,16 @@ function assistantOrb() {
   return `
     <button type="button" class="assistant-orb-button" data-action="open-assistant" aria-label="Assistente ChargeGrid">
       <img src="${assets.assistant}" alt="" />
+      <span class="assistant-orb-eye"></span>
     </button>`;
 }
 
 function sidebarItem(item, activePath) {
   const isActive = activePath === item.path;
   return `
-    <a class="sidebar-item ${isActive ? 'is-active' : ''}" href="${item.href}" data-testid="${item.testId ?? ''}">
+    <a class="sidebar-item ${isActive ? 'is-active' : ''}" href="${item.href}" title="${item.label}" aria-label="${item.label}" data-testid="${item.testId ?? ''}">
       ${item.icon ? `<img src="${item.icon}" alt="" />` : `<span class="menu-char">${item.char ?? '>'}</span>`}
-      <span>${item.label}</span>
+      <span class="sidebar-tooltip">${item.label}</span>
     </a>`;
 }
 
@@ -25,13 +26,21 @@ export function renderDesktopShell({
   subtitle,
   userName
 }) {
+  const refreshTime = new Date().toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+
   return `
     <div class="app-shell desktop-shell" data-testid="desktop-shell">
       <aside class="sidebar" data-testid="sidebar">
         <a class="sidebar-logo" href="#/mvp/overview" aria-label="GoodWe">
-          <img class="logo-expanded" src="${assets.logo}" alt="GoodWe" />
           <img class="logo-collapsed" src="${assets.logoCollapsed}" alt="GoodWe" />
-          <small>Smart Energy Management System</small>
+          <small>SEMS+</small>
         </a>
         <nav class="sidebar-nav">
           ${menu.map((item) => sidebarItem(item, activePath)).join('')}
@@ -39,7 +48,7 @@ export function renderDesktopShell({
         <div class="sidebar-footer">
           <a href="#/logout" class="sidebar-item">
             <img src="${assets.icons.setting}" alt="" />
-            <span>Sair</span>
+            <span class="sidebar-tooltip">Sair</span>
           </a>
         </div>
       </aside>
@@ -47,9 +56,13 @@ export function renderDesktopShell({
         <header class="topbar" data-testid="topbar">
           <div class="topbar-promo">
             <img src="${assets.icons.solarInfo}" alt="" />
-            Camada comercial em simulacao sobre o ecossistema GoodWe/SEMS+
+            Hub Comercial ChargeGrid
           </div>
           <div class="topbar-actions">
+            <button class="topbar-icon-button" type="button" aria-label="Pesquisar"><img src="${assets.icons.search}" alt="" /></button>
+            <button class="topbar-icon-button" type="button" aria-label="Alarmes"><img src="${assets.icons.alarms}" alt="" /></button>
+            <button class="topbar-icon-button" type="button" aria-label="Mensagens"><img src="${assets.icons.message}" alt="" /></button>
+            <button class="topbar-icon-button" type="button" aria-label="Idioma"><img src="${assets.icons.language}" alt="" /></button>
             <span class="profile-chip">${profile}</span>
             <span class="profile-name">${userName}</span>
             <img class="avatar" src="${assets.avatar}" alt="Perfil" />
@@ -60,6 +73,7 @@ export function renderDesktopShell({
             <div>
               <h1>${title}</h1>
               <p>${subtitle}</p>
+              <small>Tempo de atualizacao de dados: ${refreshTime}</small>
             </div>
             <div class="page-heading-actions">
               <button data-action="tick">Atualizar dados</button>

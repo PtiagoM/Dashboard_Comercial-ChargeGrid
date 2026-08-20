@@ -54,6 +54,59 @@ export function kpiCard({ testId, label, value, help = '', accent = 'default' })
     </article>`;
 }
 
+export function semsStatusTabs({ items, active = 'all', testId = '' }) {
+  return `
+    <div class="sems-status-tabs" role="tablist" ${testId ? `data-testid="${testId}"` : ''}>
+      ${items
+        .map(
+          (item) => `
+        <span class="sems-status-tab tone-${item.tone ?? 'muted'} ${item.value === active ? 'is-active' : ''}">
+          <i></i>${item.label}${item.count !== undefined ? ` <b>(${item.count})</b>` : ''}
+        </span>`
+        )
+        .join('')}
+    </div>`;
+}
+
+export function semsFilterToolbar({ fields = [], actions = '' }) {
+  return `
+    <div class="sems-filter-toolbar">
+      <button type="button" class="sems-filter-button">
+        <span>Filter</span>
+      </button>
+      ${fields
+        .map(
+          (field) => `
+        <label class="sems-filter-field">
+          <span>${field.label}</span>
+          ${
+            field.options
+              ? `<select name="${field.name}">${field.options
+                  .map(
+                    (option) =>
+                      `<option value="${option.value}" ${option.value === field.value ? 'selected' : ''}>${option.label}</option>`
+                  )
+                  .join('')}</select>`
+              : `<input name="${field.name}" value="${field.value ?? ''}" placeholder="${field.placeholder ?? ''}" />`
+          }
+        </label>`
+        )
+        .join('')}
+      <button type="submit" class="sems-icon-action" aria-label="Pesquisar">⌕</button>
+      <button type="button" class="sems-icon-action" data-action="tick" aria-label="Atualizar">↻</button>
+      ${actions}
+    </div>`;
+}
+
+export function semsReportCard({ title, lines, icon = '' }) {
+  return `
+    <article class="sems-report-card">
+      ${icon ? `<img src="${icon}" alt="" />` : '<div class="sems-report-illustration"></div>'}
+      <h3>${title}</h3>
+      <ul>${lines.map((line) => `<li>${line}</li>`).join('')}</ul>
+    </article>`;
+}
+
 export function sectionHeader({ eyebrow = '', title, subtitle = '', action = '' }) {
   return `
     <header class="section-header">
@@ -68,7 +121,7 @@ export function sectionHeader({ eyebrow = '', title, subtitle = '', action = '' 
 
 export function simpleTable({ testId = '', columns, rows }) {
   return `
-    <div class="table-wrap">
+    <div class="table-wrap sems-table-wrap">
       <table class="data-table" ${testId ? `data-testid="${testId}"` : ''}>
         <thead>
           <tr>${columns.map((column) => `<th>${column}</th>`).join('')}</tr>

@@ -96,6 +96,69 @@ function nextId(prefix, list) {
   return `${prefix}-${String(max + 1).padStart(4, '0')}`;
 }
 
+const ADDRESS_COORDINATES = [
+  { terms: ['lins de vasconcelos', 'sao paulo'], latitude: -23.5746, longitude: -46.6232, country: 'Brasil' },
+  { terms: ['rua dos pinheiros', 'sao paulo'], latitude: -23.5668, longitude: -46.6889, country: 'Brasil' },
+  { terms: ['sao paulo', 'sp'], latitude: -23.5505, longitude: -46.6333, country: 'Brasil' },
+  { terms: ['rio de janeiro', 'rj'], latitude: -22.9068, longitude: -43.1729, country: 'Brasil' },
+  { terms: ['curitiba', 'pr'], latitude: -25.4284, longitude: -49.2733, country: 'Brasil' },
+  { terms: ['lisboa'], latitude: 38.7223, longitude: -9.1393, country: 'Portugal' },
+  { terms: ['madrid'], latitude: 40.4168, longitude: -3.7038, country: 'Espanha' },
+  { terms: ['berlin'], latitude: 52.52, longitude: 13.405, country: 'Alemanha' },
+  { terms: ['san francisco'], latitude: 37.7749, longitude: -122.4194, country: 'Estados Unidos' },
+  { terms: ['los angeles'], latitude: 34.0522, longitude: -118.2437, country: 'Estados Unidos' },
+  { terms: ['miami'], latitude: 25.7617, longitude: -80.1918, country: 'Estados Unidos' },
+  { terms: ['mexico city'], latitude: 19.4326, longitude: -99.1332, country: 'Mexico' },
+  { terms: ['cidade do mexico'], latitude: 19.4326, longitude: -99.1332, country: 'Mexico' },
+  { terms: ['shanghai'], latitude: 31.2304, longitude: 121.4737, country: 'China' },
+  { terms: ['sydney'], latitude: -33.8688, longitude: 151.2093, country: 'Australia' }
+];
+
+function normalizeSearchText(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+function resolveLocationCoordinates(payload) {
+  const manualLatitude = Number(payload.latitude);
+  const manualLongitude = Number(payload.longitude);
+  if (Number.isFinite(manualLatitude) && Number.isFinite(manualLongitude)) {
+    return {
+      latitude: manualLatitude,
+      longitude: manualLongitude,
+      country: payload.country ?? '',
+      geocodingPrecision: 'manual'
+    };
+  }
+
+  const haystack = normalizeSearchText(
+    `${payload.address ?? ''} ${payload.number ?? ''} ${payload.city ?? ''} ${payload.state ?? ''} ${
+      payload.zipCode ?? ''
+    } ${payload.country ?? ''}`
+  );
+  const match = ADDRESS_COORDINATES.find((entry) =>
+    entry.terms.every((term) => haystack.includes(normalizeSearchText(term)))
+  );
+
+  if (!match) {
+    return {
+      latitude: null,
+      longitude: null,
+      country: payload.country ?? '',
+      geocodingPrecision: 'pending'
+    };
+  }
+
+  return {
+    latitude: match.latitude,
+    longitude: match.longitude,
+    country: payload.country ?? match.country,
+    geocodingPrecision: match.terms.length > 1 ? 'address' : 'city'
+  };
+}
+
 function computeEnergyState(energy) {
   const margin = round(((energy.contractLimitKw - energy.demandKw) / energy.contractLimitKw) * 100);
   energy.marginPercent = margin;
@@ -495,6 +558,38 @@ function normalizeLoadedState(parsed) {
     next.chargerMovements = [];
   }
 
+  fresh.establishments.forEach((establishment) => {
+    if (!next.establishments.some((item) => item.id === establishment.id)) {
+      next.establishments.push(establishment);
+    }
+  });
+
+  fresh.locations.forEach((seedLocation) => {
+    const currentLocation = next.locations.find((item) => item.id === seedLocation.id);
+    if (!currentLocation) {
+      next.locations.push(seedLocation);
+      return;
+    }
+
+    ['country', 'latitude', 'longitude', 'geocodingPrecision'].forEach((key) => {
+      if (currentLocation[key] === undefined || currentLocation[key] === null || currentLocation[key] === '') {
+        currentLocation[key] = seedLocation[key];
+      }
+    });
+  });
+
+  fresh.chargers.forEach((charger) => {
+    if (!next.chargers.some((item) => item.id === charger.id)) {
+      next.chargers.push(charger);
+    }
+  });
+
+  Object.entries(fresh.energyByEstablishment).forEach(([establishmentId, energy]) => {
+    if (!next.energyByEstablishment[establishmentId]) {
+      next.energyByEstablishment[establishmentId] = energy;
+    }
+  });
+
   return next;
 }
 
@@ -553,6 +648,7 @@ function getFirstLocationId(next, establishmentId) {
 
 function createLocationRecord(next, payload) {
   const id = createEntityId('loc', payload.name, next.locations);
+  const coordinates = resolveLocationCoordinates(payload);
   return {
     id,
     establishmentId: payload.establishmentId,
@@ -563,6 +659,11 @@ function createLocationRecord(next, payload) {
     city: payload.city,
     state: payload.state,
     zipCode: payload.zipCode,
+    country: coordinates.country,
+    latitude: coordinates.latitude,
+    longitude: coordinates.longitude,
+    geocodingPrecision: coordinates.geocodingPrecision,
+    formattedAddress: payload.formattedAddress ?? '',
     description: payload.description ?? '',
     status: payload.status ?? 'Ativo'
   };
@@ -881,6 +982,7 @@ export function createStore() {
 
         next.ui.selectedEstablishmentId = id;
         next.ui.selectedLocationId = location.id;
+        next.ui.selectedMapLocationId = location.id;
 
         result = {
           ok: true,
@@ -914,6 +1016,7 @@ export function createStore() {
         next.locations.push(location);
         next.ui.selectedEstablishmentId = establishment.id;
         next.ui.selectedLocationId = location.id;
+        next.ui.selectedMapLocationId = location.id;
 
         const initialChargers = Number(payload.initialChargers ?? 0);
         if (Number.isFinite(initialChargers) && initialChargers > 0) {
@@ -968,6 +1071,7 @@ export function createStore() {
         next.chargers.push(charger);
         next.ui.selectedChargerId = charger.id;
         next.ui.selectedLocationId = charger.locationId;
+        next.ui.selectedMapLocationId = charger.locationId;
 
         result = { ok: true, chargerId: charger.id, message: 'Carregador cadastrado no local.' };
         break;

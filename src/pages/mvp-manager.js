@@ -15,6 +15,9 @@ import {
   kpiCard,
   sectionHeader,
   segmentedTabs,
+  semsFilterToolbar,
+  semsReportCard,
+  semsStatusTabs,
   simpleTable,
   tone
 } from '../ui/components.js';
@@ -102,6 +105,190 @@ function locationNameFromMetrics(metrics, locationId) {
   return metrics.locations.find((location) => location.id === locationId)?.name ?? '--';
 }
 
+function commercialStatusTabs({ total = 0, active = 0, waiting = 0, offline = 0, danger = 0, building = 0 } = {}) {
+  return semsStatusTabs({
+    active: 'all',
+    items: [
+      { value: 'all', label: 'Todos', count: total, tone: 'info' },
+      { value: 'created', label: 'Criados este mes', count: Math.max(1, Math.round(total / 3)), tone: 'muted' },
+      { value: 'active', label: 'Em operacao', count: active, tone: 'good' },
+      { value: 'waiting', label: 'Aguardando', count: waiting, tone: 'warn' },
+      { value: 'offline', label: 'Offline', count: offline, tone: 'muted' },
+      { value: 'danger', label: 'Falha', count: danger, tone: 'danger' },
+      { value: 'building', label: 'Em implantacao', count: building, tone: 'info' }
+    ]
+  });
+}
+
+function salesFilterToolbar({ actions = '' } = {}) {
+  return semsFilterToolbar({
+    fields: [
+      { name: 'searchTerm', label: 'Busca', placeholder: 'Nome, CNPJ, local ou carregador' },
+      { name: 'address', label: 'Endereco', placeholder: 'Cidade, estado ou unidade' },
+      { name: 'email', label: 'Email', placeholder: 'Contato comercial' }
+    ],
+    actions
+  });
+}
+
+function mapPointFromCoordinates(latitude, longitude) {
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+
+  return {
+    x: Math.max(2, Math.min(98, ((lng + 180) / 360) * 100)),
+    y: Math.max(2, Math.min(98, ((90 - lat) / 180) * 100))
+  };
+}
+
+function chargerStatusSummary(chargers) {
+  return {
+    available: chargers.filter((charger) => charger.status === 'available').length,
+    charging: chargers.filter((charger) => charger.status === 'charging').length,
+    offline: chargers.filter((charger) => charger.status === 'offline').length,
+    reserved: chargers.filter((charger) => charger.status === 'reserved').length
+  };
+}
+
+function worldMapPaths() {
+  return `
+    <svg class="world-map-svg" viewBox="0 0 1000 500" role="img" aria-label="Mapa mundi de carregadores GoodWe">
+      <path d="M120 118 172 86 238 94 262 126 242 178 188 206 154 250 120 230 96 176Z" />
+      <path d="M252 210 302 242 322 306 292 392 250 468 222 396 192 336 210 268Z" />
+      <path d="M442 116 512 82 586 96 638 132 708 118 794 156 860 206 832 258 738 236 676 278 612 252 532 278 470 238 410 202Z" />
+      <path d="M520 280 584 274 630 326 618 410 566 456 528 384Z" />
+      <path d="M790 318 874 324 928 374 898 430 820 422 770 366Z" />
+      <path d="M410 92 462 70 516 80 498 118 438 130Z" />
+    </svg>`;
+}
+
+function buildWorldMapLocations(state) {
+  return state.locations
+    .map((location) => {
+      const point = mapPointFromCoordinates(location.latitude, location.longitude);
+      const establishment = getEstablishmentById(state, location.establishmentId);
+      const chargers = state.chargers.filter((charger) => charger.locationId === location.id);
+      if (!point || !establishment || chargers.length === 0) return null;
+
+      const status = chargerStatusSummary(chargers);
+      const revenue = chargers.reduce((total, charger) => total + Number(charger.todayRevenue ?? 0), 0);
+      const energy = chargers.reduce((total, charger) => total + Number(charger.todayEnergyKwh ?? 0), 0);
+
+      return {
+        location,
+        establishment,
+        chargers,
+        status,
+        revenue,
+        energy,
+        point
+      };
+    })
+    .filter(Boolean);
+}
+
+function buildFallbackMapGroups(mapLocations) {
+  const groups = [];
+  const radius = 7;
+
+  mapLocations.forEach((item) => {
+    const nearby = groups.find((group) => {
+      const distance = Math.hypot(group.point.x - item.point.x, group.point.y - item.point.y);
+      return distance <= radius;
+    });
+
+    if (nearby) {
+      nearby.items.push(item);
+      nearby.point = {
+        x: nearby.items.reduce((total, entry) => total + entry.point.x, 0) / nearby.items.length,
+        y: nearby.items.reduce((total, entry) => total + entry.point.y, 0) / nearby.items.length
+      };
+      return;
+    }
+
+    groups.push({ items: [item], point: item.point });
+  });
+
+  return groups;
+}
+
+function worldChargerMap(state, network) {
+  const mapLocations = buildWorldMapLocations(state);
+  const fallbackGroups = buildFallbackMapGroups(mapLocations);
+  const totalPowerKw = state.chargers.reduce((total, charger) => total + Number(charger.powerKw ?? 0), 0);
+  const selectedId =
+    mapLocations.find((item) => item.location.id === state.ui.selectedMapLocationId)?.location.id ??
+    mapLocations[0]?.location.id ??
+    null;
+
+  return `
+    <div class="sems-map-canvas world-map-canvas" data-testid="world-charger-map">
+      <div id="chargegrid-goodwe-world-map" class="google-world-map" data-testid="google-world-map"></div>
+      <div class="world-map-fallback" data-testid="world-map-fallback">
+        ${worldMapPaths()}
+        <div class="world-map-grid-lines" aria-hidden="true"></div>
+        <span class="world-map-label label-americas">AMERICAS</span>
+        <span class="world-map-label label-europe">EUROPE</span>
+        <span class="world-map-label label-asia">ASIA</span>
+        <span class="world-map-label label-oceania">OCEANIA</span>
+        ${fallbackGroups
+          .map(
+            (group) => {
+              const primary = group.items[0];
+              const selected = group.items.some((item) => item.location.id === selectedId);
+              const hasAlert = group.items.some((item) => item.status.offline > 0);
+              const label = group.items.length > 1 ? String(group.items.length) : '';
+              const ariaLabel =
+                group.items.length > 1
+                  ? `${group.items.length} pontos GoodWe agrupados`
+                  : `${primary.location.name}: ponto com carregador`;
+
+              return `
+          <button
+            type="button"
+            class="world-map-marker ${selected ? 'is-selected' : ''} ${hasAlert ? 'has-alert' : ''}"
+            data-testid="world-map-marker-${primary.location.id}"
+            style="--x:${group.point.x.toFixed(2)}%; --y:${group.point.y.toFixed(2)}%;"
+            data-action="select-map-location"
+            data-location-id="${primary.location.id}"
+            aria-label="${ariaLabel}"
+          >
+            <span>${label}</span>
+          </button>`;
+            }
+          )
+          .join('')}
+      </div>
+    </div>
+    <article class="sems-station-summary world-station-summary" data-testid="mvp-overview-kpis">
+      <div class="station-row station-row-main">
+        <div class="station-map-illustration" aria-hidden="true">
+          <span></span><i></i><b></b><em></em>
+        </div>
+        <div class="station-value">
+          <p><strong>${network.totals.totalLocations}</strong><button type="button" aria-label="Expandir estacoes">⌄</button></p>
+          <span>Station Number <small>?</small></span>
+        </div>
+      </div>
+      <div class="station-row">
+        <div class="station-solar-illustration" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="station-value">
+          <p><strong>${formatNumber(totalPowerKw)}</strong><small>kWp</small></p>
+          <span>Capacity</span>
+        </div>
+      </div>
+      <div class="station-row">
+        <div class="station-storage-illustration" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="station-value">
+          <p><strong>${formatNumber(network.totals.delivered)}</strong><small>kWh</small></p>
+          <span>Capacity</span>
+        </div>
+      </div>
+    </article>
+    `;
+}
+
 function resolveContext(state, route) {
   const account = getCurrentAccount(state);
   const user = getCurrentUser(state);
@@ -140,43 +327,147 @@ function resolveContext(state, route) {
 function goodweOverview(state) {
   const network = goodweMetrics(state);
   const waitingTotal = state.queues.filter((item) => item.status === 'waiting').length;
-
-  const blocks = state.establishments.map((establishment) => establishmentFolderCard(state, establishment)).join('');
-  const emptyState =
-    '<article class="establishment-folder-empty" data-testid="establishment-empty">Nenhum estabelecimento cadastrado. Use o formulario abaixo para criar o primeiro com login e senha.</article>';
+  const activeTotal = network.totals.charging + network.totals.available;
+  const offlineTotal = state.chargers.filter((charger) => charger.status === 'offline').length;
+  const buildingTotal = state.establishments.filter((establishment) => establishment.status !== 'Ativo').length;
 
   return `
-    <section class="surface panel" data-testid="mvp-overview-panel">
-      ${sectionHeader({
-        title: 'Rede GoodWe',
-        subtitle: 'Comece do zero: GoodWe cadastra estabelecimentos, locais, carregadores e acessos.'
-      })}
-      <div class="kpi-grid four-cols" data-testid="mvp-overview-kpis">
-        ${kpiCard({ testId: 'mvp-kpi-available', label: 'Carregadores disponiveis', value: network.totals.available, help: 'rede consolidada' })}
-        ${kpiCard({ testId: 'mvp-kpi-inuse', label: 'Carregadores em uso', value: network.totals.charging, help: 'tempo real', accent: 'danger' })}
-        ${kpiCard({ testId: 'mvp-kpi-active-sessions', label: 'Sessoes acontecendo', value: network.totals.activeSessions, help: 'agora' })}
-        ${kpiCard({ testId: 'mvp-kpi-demand-state', label: 'Locais cadastrados', value: network.totals.totalLocations, help: 'hierarquia ativa' })}
-        ${kpiCard({ label: 'Estabelecimentos', value: network.totals.totalEstablishments, help: 'clientes da GoodWe' })}
-        ${kpiCard({ label: 'Receita movimentada', value: formatMoney(network.totals.movedRevenue), help: 'sessoes da rede' })}
-        ${kpiCard({ label: 'Receita GoodWe', value: formatMoney(network.totals.goodweRevenue), help: 'participacoes e taxas' })}
-        ${kpiCard({ label: 'Energia entregue', value: `${formatNumber(network.totals.delivered)} kWh`, help: 'consolidado' })}
+    <section class="sems-dashboard-map" data-testid="mvp-overview-panel">
+      ${worldChargerMap(state, network)}
+      <div class="sems-dashboard-title">
+        <h2>Dashboard comercial</h2>
+        <p>Rede de vendas, implantacao e operacao ChargeGrid sobre o ecossistema GoodWe.</p>
       </div>
     </section>
-    <section class="surface panel" data-testid="goodwe-establishments-overview">
-      ${sectionHeader({
-        title: 'Estabelecimentos em pastas',
-        subtitle: 'Cada pasta representa um estabelecimento com imagem e resumo operacional.'
+    <section class="surface panel sems-panel" data-testid="goodwe-establishments-overview">
+      ${sectionHeader({ title: 'Rede comercial', subtitle: 'Indicadores principais do funil operacional GoodWe.' })}
+      ${commercialStatusTabs({
+        total: network.totals.totalChargers,
+        active: activeTotal,
+        waiting: waitingTotal,
+        offline: offlineTotal,
+        building: buildingTotal
       })}
-      <div class="establishment-folder-grid">${blocks || emptyState}</div>
+      <div class="kpi-grid four-cols">
+        ${kpiCard({ testId: 'mvp-kpi-available', label: 'Disponiveis', value: network.totals.available, help: 'prontos para vender kWh', accent: 'good' })}
+        ${kpiCard({ testId: 'mvp-kpi-inuse', label: 'Em uso', value: network.totals.charging, help: 'receita em tempo real', accent: 'danger' })}
+        ${kpiCard({ testId: 'mvp-kpi-active-sessions', label: 'Sessoes acontecendo', value: network.totals.activeSessions, help: 'agora' })}
+        ${kpiCard({ testId: 'mvp-kpi-demand-state', label: 'Locais cadastrados', value: network.totals.totalLocations, help: 'unidades ativas' })}
+        ${kpiCard({ label: 'Receita GoodWe', value: formatMoney(network.totals.goodweRevenue), help: 'participacoes e taxas' })}
+        ${kpiCard({ label: 'Energia entregue', value: `${formatNumber(network.totals.delivered)} kWh`, help: 'consolidado' })}
+        ${kpiCard({ label: 'Fila comercial', value: waitingTotal, help: 'clientes aguardando carga', accent: waitingTotal ? 'warn' : 'good' })}
+        ${kpiCard({ label: 'Status da carteira', value: waitingTotal > 0 ? 'Atencao' : 'Estavel', help: 'prioridade IA', accent: waitingTotal > 0 ? 'warn' : 'good' })}
+      </div>
     </section>
-    <section class="surface panel" data-testid="mvp-overview-recommendation">
-      ${sectionHeader({ title: 'Recomendacao principal da rede', subtitle: 'Prioridade operacional para toda a carteira GoodWe.' })}
-      <article class="assistant-card">
-        <p>Fila atual: ${waitingTotal} aguardando na rede. ${waitingTotal > 0 ? 'Priorizar estabelecimentos com maior ocupacao e acelerar expansao de locais.' : 'Operacao sem fila relevante no momento.'}</p>
+    <section class="sems-dashboard-grid">
+      <article class="surface panel sems-chart-card">
+        ${sectionHeader({ title: 'Potencia', subtitle: 'Leitura comercial de ocupacao por horario.' })}
+        ${utilizationChart({})}
+      </article>
+      <article class="surface panel sems-chart-card">
+        ${sectionHeader({ title: 'Revenue', subtitle: 'Receita e cobranca das recargas.' })}
+        <div class="detail-grid">
+          <article><h3>Receita movimentada</h3><p>${formatMoney(network.totals.movedRevenue)}</p></article>
+          <article><h3>Receita GoodWe</h3><p>${formatMoney(network.totals.goodweRevenue)}</p></article>
+          <article><h3>Ticket operacional</h3><p>${formatMoney(network.totals.activeSessions ? network.totals.movedRevenue / network.totals.activeSessions : 0)}</p></article>
+        </div>
+      </article>
+      <article class="surface panel sems-chart-card">
+        ${sectionHeader({ title: 'Alarmes comerciais', subtitle: 'Sinais de operacao e vendas.' })}
+        <div class="detail-grid">
+          <article><h3>Fila</h3><p>${waitingTotal} aguardando</p></article>
+          <article><h3>Offline</h3><p>${offlineTotal} equipamentos</p></article>
+          <article><h3>Implantacao</h3><p>${buildingTotal} clientes</p></article>
+        </div>
+      </article>
+      <article class="surface panel sems-chart-card" data-testid="mvp-overview-recommendation">
+        ${sectionHeader({ title: 'IA comercial', subtitle: 'Acao recomendada para a rede.' })}
+        <article class="assistant-card">
+          <p>Fila atual: ${waitingTotal} aguardando na rede. ${waitingTotal > 0 ? 'Priorizar estabelecimentos com maior ocupacao e acelerar expansao de locais.' : 'Operacao sem fila relevante no momento.'}</p>
+        </article>
       </article>
     </section>
     <section class="surface panel" data-testid="goodwe-create-establishment-panel">
       ${sectionHeader({ title: 'Cadastrar estabelecimento e acesso', subtitle: 'No mesmo cadastro a GoodWe cria o estabelecimento, o local principal e o login/senha do gestor.' })}
+      <form class="simulator-grid" data-form="create-establishment">
+        <label>Nome do estabelecimento<input name="name" required /></label>
+        <label>Razao social<input name="corporateName" required /></label>
+        <label>CNPJ<input name="cnpj" required /></label>
+        <label>Responsavel<input name="responsible" required /></label>
+        <label>Telefone<input name="phone" required /></label>
+        <label>Email<input name="email" type="email" required /></label>
+        <label>Cidade<input name="city" required /></label>
+        <label>Estado<input name="state" value="SP" required /></label>
+        <label>Endereco<input name="address" required /></label>
+        <label>Numero<input name="number" required /></label>
+        <label>Complemento<input name="complement" /></label>
+        <label>CEP<input name="zipCode" required /></label>
+        <label>Nome do local principal<input name="locationName" placeholder="Unidade Principal" /></label>
+        <label>Descricao do local<textarea name="locationDescription" rows="3"></textarea></label>
+        <label>Tarifa base (R$/kWh)<input name="pricePerKwh" type="number" min="0" step="0.01" value="2.95" required /></label>
+        <label>Status
+          <select name="status">
+            <option value="Ativo" selected>Ativo</option>
+            <option value="Inativo">Inativo</option>
+          </select>
+        </label>
+        <label>Observacoes<textarea name="notes" rows="3"></textarea></label>
+        <label>Nome de acesso do gestor<input name="accountName" required /></label>
+        <label>Email de acesso<input name="accountEmail" type="email" required /></label>
+        <label>Senha de acesso<input name="accountPassword" required /></label>
+        <label>Status da conta
+          <select name="accountStatus">
+            <option value="Ativo" selected>Ativo</option>
+            <option value="Inativo">Inativo</option>
+          </select>
+        </label>
+        <button type="submit">Criar estabelecimento com login</button>
+      </form>
+    </section>`;
+}
+
+function goodweEstablishmentsPage(state) {
+  const network = goodweMetrics(state);
+  const rows = state.establishments.map((establishment) => {
+    const metrics = establishmentMetrics(state, establishment.id);
+    const waiting = metrics.queue.filter((item) => item.status === 'waiting').length;
+    const firstLocation = metrics.locations[0];
+    return [
+      `<div class="sems-entity-cell"><img src="${establishment.folderImage || assets.plant}" alt="" /><strong>${establishment.name}</strong><span>${establishment.city}/${establishment.state} · ${establishment.cnpj}</span></div>`,
+      badge(establishment.status === 'Ativo' ? 'available' : 'reserved'),
+      `${metrics.locations.length}`,
+      `${metrics.chargers.length}`,
+      `${metrics.activeSessions.length}`,
+      `${waiting}`,
+      formatMoney(metrics.monthRevenue),
+      `<a class="ghost-button" href="#/mvp/establishment?est=${establishment.id}">Abrir</a>${
+        firstLocation ? ` <a class="ghost-button" href="#/mvp/location?est=${establishment.id}&loc=${firstLocation.id}">Local</a>` : ''
+      }`
+    ];
+  });
+
+  return `
+    <section class="surface panel sems-list-page" data-testid="goodwe-establishments-overview">
+      ${sectionHeader({ title: 'Lista de estabelecimentos', subtitle: 'Clientes comerciais cadastrados, implantacao, receita e operacao.' })}
+      <form data-form="search-establishments">
+        ${salesFilterToolbar({
+          actions: '<a class="sems-primary-action" href="#/mvp/establishments">+ Novo estabelecimento</a>'
+        })}
+      </form>
+      ${commercialStatusTabs({
+        total: state.establishments.length,
+        active: state.establishments.filter((item) => item.status === 'Ativo').length,
+        waiting: network.totals.activeSessions,
+        offline: network.totals.offline,
+        building: state.establishments.filter((item) => item.status !== 'Ativo').length
+      })}
+      ${simpleTable({
+        columns: ['Informacoes do cliente', 'Status', 'Locais', 'Carregadores', 'Sessoes', 'Fila', 'Receita', 'Operacao'],
+        rows
+      })}
+    </section>
+    <section class="surface panel sems-panel" data-testid="goodwe-create-establishment-panel">
+      ${sectionHeader({ title: 'Cadastrar estabelecimento e acesso', subtitle: 'A GoodWe cria o cliente, o local principal e o login do gestor.' })}
       <form class="simulator-grid" data-form="create-establishment">
         <label>Nome do estabelecimento<input name="name" required /></label>
         <label>Razao social<input name="corporateName" required /></label>
@@ -223,7 +514,7 @@ function establishmentArea(state, context) {
   const accounts = getAccountsByEstablishment(state, metrics.establishment.id);
 
   return `
-    <section class="surface panel" data-testid="goodwe-establishment-page">
+    <section class="surface panel sems-panel" data-testid="goodwe-establishment-page">
       ${sectionHeader({
         title: `Estabelecimento: ${metrics.establishment.name}`,
         subtitle: 'A GoodWe administra informacoes, locais, carregadores e conta de acesso.'
@@ -235,7 +526,7 @@ function establishmentArea(state, context) {
         <article><h3>Status energetico</h3><p>${metrics.energy.state}</p><p>Demanda ${metrics.energy.demandKw} kW</p><p>Margem ${metrics.energy.marginPercent}%</p></article>
       </div>
     </section>
-    <section class="surface panel" data-testid="goodwe-locations-panel">
+    <section class="surface panel sems-list-page" data-testid="goodwe-locations-panel">
       ${sectionHeader({ title: 'Locais', subtitle: 'Cada local pertence a este estabelecimento.' })}
       <div class="intel-grid">
         ${metrics.locationSummaries.map((summary) => locationCard(summary, metrics.establishment.id)).join('') || '<p>Nenhum local cadastrado.</p>'}
@@ -260,7 +551,7 @@ function establishmentArea(state, context) {
         <button type="submit">Cadastrar local</button>
       </form>
     </section>
-    <section class="surface panel" data-testid="goodwe-access-panel">
+    <section class="surface panel sems-list-page" data-testid="goodwe-access-panel">
       ${sectionHeader({ title: 'Acesso ao ChargeGrid', subtitle: 'A conta do estabelecimento e criada pela GoodWe.' })}
       ${simpleTable({
         columns: ['Email', 'Responsavel', 'Status', 'Perfil'],
@@ -284,7 +575,7 @@ function establishmentArea(state, context) {
         <button type="submit">Criar conta do estabelecimento</button>
       </form>
     </section>
-    <section class="surface panel" data-testid="goodwe-transfer-panel">
+    <section class="surface panel sems-panel" data-testid="goodwe-transfer-panel">
       ${sectionHeader({ title: 'Movimentacao de carregador', subtitle: 'Transferencia com historico registrado automaticamente.' })}
       <form class="simulator-grid" data-form="transfer-charger">
         <label>Carregador
@@ -342,7 +633,7 @@ function locationDetail(state, context, monitorOnly) {
     });
 
   return `
-    <section class="surface panel" data-testid="mvp-location-detail-panel">
+    <section class="surface panel sems-panel" data-testid="mvp-location-detail-panel">
       ${sectionHeader({
         title: `Local: ${summary.location.name}`,
         subtitle: monitorOnly
@@ -365,7 +656,7 @@ function locationDetail(state, context, monitorOnly) {
         <p>${summary.location.city}/${summary.location.state} · CEP ${summary.location.zipCode}</p>
       </article>
     </section>
-    <section class="surface panel" data-testid="mvp-location-chargers">
+    <section class="surface panel sems-list-page" data-testid="mvp-location-chargers">
       ${sectionHeader({ title: 'Carregadores do local', subtitle: 'Lista unica de equipamentos compartilhada entre perfis.' })}
       ${simpleTable({
         columns: ['Identificacao', 'Modelo', 'Potencia', 'Status', 'Sessao atual', 'Energia', 'Receita', 'Ultima comunicacao'],
@@ -376,7 +667,7 @@ function locationDetail(state, context, monitorOnly) {
       monitorOnly
         ? ''
         : `
-      <section class="surface panel" data-testid="goodwe-create-charger-panel">
+      <section class="surface panel sems-panel" data-testid="goodwe-create-charger-panel">
         ${sectionHeader({ title: 'Cadastrar carregador', subtitle: 'Vinculo obrigatorio ao estabelecimento e ao local.' })}
         <form class="simulator-grid" data-form="create-charger">
           <input type="hidden" name="establishmentId" value="${context.establishment.id}" />
@@ -398,7 +689,7 @@ function locationDetail(state, context, monitorOnly) {
           <button type="submit">Cadastrar carregador</button>
         </form>
       </section>
-      <section class="surface panel" data-testid="goodwe-movement-history-panel">
+      <section class="surface panel sems-list-page" data-testid="goodwe-movement-history-panel">
         ${sectionHeader({ title: 'Historico de movimentacao', subtitle: 'Preparado para auditoria de transferencias.' })}
         ${simpleTable({
           columns: ['Carregador', 'Origem', 'Destino', 'Motivo', 'Data'],
@@ -414,12 +705,20 @@ function establishmentOverview(context) {
     .map((summary) => locationCard(summary, metrics.establishment.id, true))
     .join('');
   const waiting = metrics.queue.filter((item) => item.status === 'waiting').length;
+  const locationNames = metrics.locations.map((location) => location.name).join(', ');
 
   return `
-    <section class="surface panel" data-testid="mvp-overview-panel">
+    <section class="surface panel sems-panel" data-testid="mvp-overview-panel">
       ${sectionHeader({
         title: `Operacao de ${metrics.establishment.name}`,
         subtitle: 'O estabelecimento recebe estrutura pronta e monitora sua operacao.'
+      })}
+      ${commercialStatusTabs({
+        total: metrics.chargers.length,
+        active: metrics.available + metrics.inUse,
+        waiting,
+        offline: metrics.offline,
+        building: metrics.locations.length
       })}
       <div class="kpi-grid four-cols" data-testid="mvp-overview-kpis">
         ${kpiCard({ testId: 'mvp-kpi-available', label: 'Carregadores disponiveis', value: metrics.available, help: 'nos seus locais' })}
@@ -432,25 +731,44 @@ function establishmentOverview(context) {
         ${kpiCard({ label: 'Fila atual', value: metrics.queue.filter((item) => item.status === 'waiting').length, help: 'aguardando' })}
       </div>
     </section>
-    <section class="surface panel" data-testid="mvp-overview-recommendation">
+    <section class="surface panel sems-list-page" data-testid="mvp-overview-recommendation">
       ${sectionHeader({ title: 'Resumo por local', subtitle: 'Clique para acompanhar cada ponto separadamente.' })}
       <div class="intel-grid">${cards || '<p>Nenhum local vinculado.</p>'}</div>
       <article class="assistant-card">
         <h3>Recomendacao principal</h3>
-        <p>Fila atual: ${waiting} aguardando. ${waiting > 0 ? 'Priorizar monitoramento dos locais com maior ocupacao.' : 'Operacao sem fila critica neste momento.'}</p>
+        <p>Locais monitorados: ${locationNames || 'nenhum local cadastrado'}. Fila atual: ${waiting} aguardando. ${waiting > 0 ? 'Priorizar monitoramento dos locais com maior ocupacao.' : 'Operacao sem fila critica neste momento.'}</p>
       </article>
     </section>`;
 }
 
 function locationsMonitor(context) {
+  const metrics = context.estMetrics;
+  const rows = metrics.locationSummaries.map((summary) => [
+    `<div class="sems-entity-cell"><img src="${context.establishment.folderImage || assets.plant}" alt="" /><strong>${summary.location.name}</strong><span>${summary.location.city}/${summary.location.state} · ${summary.location.address}</span></div>`,
+    badge(summary.inUse > 0 ? 'charging' : 'available'),
+    `${summary.available}`,
+    `${summary.inUse}`,
+    `${summary.offline}`,
+    `${formatNumber(summary.deliveredMonth)} kWh`,
+    formatMoney(summary.monthRevenue),
+    `<a class="ghost-button" href="#/mvp/location?est=${context.establishment.id}&loc=${summary.location.id}">Abrir monitoramento</a>`
+  ]);
+
   return `
-    <section class="surface panel" data-testid="establishment-locations-panel">
+    <section class="surface panel sems-list-page" data-testid="establishment-locations-panel">
       ${sectionHeader({ title: 'Meus locais', subtitle: 'Locais atribuidos pela GoodWe para monitoramento operacional.' })}
-      <div class="intel-grid">
-        ${context.estMetrics.locationSummaries
-          .map((summary) => locationCard(summary, context.establishment.id, true))
-          .join('')}
-      </div>
+      <form>${salesFilterToolbar()}</form>
+      ${commercialStatusTabs({
+        total: metrics.locations.length,
+        active: metrics.locationSummaries.filter((summary) => summary.inUse > 0 || summary.available > 0).length,
+        waiting: metrics.queue.filter((item) => item.status === 'waiting').length,
+        offline: metrics.locationSummaries.filter((summary) => summary.offline > 0).length,
+        building: metrics.locations.length
+      })}
+      ${simpleTable({
+        columns: ['Informacoes do local', 'Status', 'Disponiveis', 'Em uso', 'Offline', 'Energia', 'Receita', 'Operacao'],
+        rows
+      })}
     </section>`;
 }
 
@@ -505,34 +823,48 @@ function chargersSection(state, context, isGoodwe) {
   );
 
   const table = `
-    <section class="surface panel" data-testid="mvp-chargers-panel">
+    <section class="surface panel sems-list-page" data-testid="mvp-chargers-panel">
       ${sectionHeader({
         title: isGoodwe ? 'Carregadores administrados pela GoodWe' : 'Carregadores dos meus locais',
         subtitle: isGoodwe
           ? 'Cadastro e vinculos centralizados pela GoodWe.'
           : 'Monitoramento operacional sem alterar estrutura cadastral.'
       })}
-      <form class="inline-form" data-form="monitor-filters">
-        <label>Local
-          <select name="monitorLocationFilter">
-            ${locationRows
-              .map(
-                (option) =>
-                  `<option value="${option.value}" ${option.value === selectedLocation ? 'selected' : ''}>${option.label}</option>`
-              )
-              .join('')}
-          </select>
-        </label>
-        <label>Status
-          <select name="monitorStatusFilter">
-            <option value="all" ${selectedStatus === 'all' ? 'selected' : ''}>Todos</option>
-            <option value="charging" ${selectedStatus === 'charging' ? 'selected' : ''}>Carregando</option>
-            <option value="available" ${selectedStatus === 'available' ? 'selected' : ''}>Disponivel</option>
-            <option value="offline" ${selectedStatus === 'offline' ? 'selected' : ''}>Offline</option>
-          </select>
-        </label>
-        <button type="submit">Aplicar filtros</button>
+      <div class="sems-device-tabs">
+        <span class="is-active">Carregador AC/DC</span>
+        <span>Gateway</span>
+        <span>Medidor</span>
+        <span>Terceiros</span>
+      </div>
+      <form data-form="monitor-filters">
+        ${semsFilterToolbar({
+          fields: [
+            { name: 'monitorLocationFilter', label: 'Local', value: selectedLocation, options: locationRows },
+            {
+              name: 'monitorStatusFilter',
+              label: 'Status',
+              value: selectedStatus,
+              options: [
+                { value: 'all', label: 'Todos' },
+                { value: 'charging', label: 'Carregando' },
+                { value: 'available', label: 'Disponivel' },
+                { value: 'offline', label: 'Offline' }
+              ]
+            }
+          ],
+          actions: isGoodwe ? '<a class="sems-primary-action" href="#/mvp/chargers">+ Novo carregador</a>' : ''
+        })}
       </form>
+      ${semsStatusTabs({
+        active: selectedStatus,
+        items: [
+          { value: 'all', label: 'Todos', count: metrics.chargers.length, tone: 'info' },
+          { value: 'available', label: 'Em operacao', count: metrics.available, tone: 'good' },
+          { value: 'charging', label: 'Em uso', count: metrics.inUse, tone: 'danger' },
+          { value: 'reserved', label: 'Em espera', count: metrics.chargers.filter((charger) => charger.status === 'reserved').length, tone: 'warn' },
+          { value: 'offline', label: 'Offline', count: metrics.offline, tone: 'muted' }
+        ]
+      })}
       ${simpleTable({
         columns: ['Equipamento', 'Local', 'Status', 'Potencia', 'Potencia atual', 'Sessao atual', 'Energia dia', 'Utilizacao', 'Detalhe'],
         rows
@@ -652,8 +984,17 @@ function sessionsSection(state, context) {
   );
 
   return `
-    <section class="surface panel" data-testid="mvp-sessions-active">
+    <section class="surface panel sems-list-page" data-testid="mvp-sessions-active">
       ${sectionHeader({ title: 'Sessoes ativas', subtitle: 'Acompanhamento em tempo real por local e carregador.' })}
+      ${semsStatusTabs({
+        active: 'active',
+        items: [
+          { value: 'all', label: 'Todos', count: metrics.sessions.length, tone: 'info' },
+          { value: 'active', label: 'Em ocorrencia', count: metrics.activeSessions.length, tone: 'danger' },
+          { value: 'finished', label: 'Resolvidos', count: metrics.finishedSessions.length, tone: 'good' },
+          { value: 'waiting', label: 'Fila', count: metrics.queue.filter((item) => item.status === 'waiting').length, tone: 'warn' }
+        ]
+      })}
       <div class="intel-grid">
         ${metrics.activeSessions
           .map(
@@ -669,7 +1010,7 @@ function sessionsSection(state, context) {
           .join('') || '<p>Sem sessoes ativas.</p>'}
       </div>
     </section>
-    <section class="surface panel" data-testid="mvp-sessions-finished">
+    <section class="surface panel sems-list-page" data-testid="mvp-sessions-finished">
       ${sectionHeader({ title: 'Historico de sessoes', subtitle: 'Registro consolidado da operacao.' })}
       ${simpleTable({
         columns: ['ID', 'Local', 'Carregador', 'Usuario', 'Inicio', 'Duracao', 'Energia', 'Valor', 'Pagamento'],
@@ -767,27 +1108,125 @@ function pricingSection(context) {
     </section>`;
 }
 
-function aiSection(state, context) {
+function aiTopics({ metrics, forecast, state }) {
+  const waiting = metrics.queue.filter((item) => item.status === 'waiting').length;
+  const offline = metrics.chargers.filter((charger) => charger.status === 'offline').length;
+  const active = metrics.activeSessions.length;
+  const customQuestion = state.ui.aiChatQuestion?.trim();
+
+  return [
+    {
+      id: 'station-devices',
+      title: 'Station/Devices',
+      subtitle: `${metrics.locations.length} locais · ${metrics.chargers.length} carregadores`,
+      answerTitle: 'Recomendacoes objetivas',
+      answer: `A rede possui ${metrics.locations.length} locais vinculados e ${metrics.chargers.length} carregadores. Priorize locais com carregadores offline (${offline}) e acompanhe sessoes ativas (${active}) antes de liberar novas campanhas comerciais.`
+    },
+    {
+      id: 'indicator-lights',
+      title: 'Indicator Lights',
+      subtitle: `${offline} alertas tecnicos na carteira`,
+      answerTitle: 'Status dos indicadores',
+      answer: offline
+        ? `Existem ${offline} carregadores offline. A recomendacao e abrir manutencao, confirmar comunicacao e validar se o estabelecimento recebeu alerta operacional.`
+        : 'Nao ha carregadores offline no momento. A operacao esta apta para novas sessoes e acompanhamento comercial.'
+    },
+    {
+      id: 'demand-forecast',
+      title: 'Demand Forecast',
+      subtitle: `${forecast.demand30} kW em 30 min`,
+      answerTitle: 'Previsao de demanda',
+      answer: `${forecast.relationship} Demanda atual ${forecast.demandNow} kW, previsao de ${forecast.demand30} kW em 30 minutos e ${forecast.demand60} kW em 60 minutos.`
+    },
+    {
+      id: 'sessions-payments',
+      title: 'Sessions/Payments',
+      subtitle: `${active} sessoes · ${metrics.approved} aprovados`,
+      answerTitle: 'Sessoes e pagamentos',
+      answer: `Ha ${active} sessoes em andamento, ${metrics.approved} pagamentos aprovados e ${metrics.pending} pendentes. Use essa visao para confirmar receita antes de expandir pontos de recarga.`
+    },
+    {
+      id: 'queue-energy',
+      title: 'Queue/Energy',
+      subtitle: `${waiting} em fila · risco ${forecast.risk}`,
+      answerTitle: 'Fila e energia',
+      answer: waiting
+        ? `A fila atual tem ${waiting} usuarios. Antes de liberar novos carregamentos, confirme margem energetica de ${metrics.energy.marginPercent}% e risco ${forecast.risk}.`
+        : `Sem fila relevante agora. Margem energetica em ${metrics.energy.marginPercent}% e risco ${forecast.risk}.`
+    },
+    {
+      id: 'custom',
+      title: customQuestion || 'Pergunta interna',
+      subtitle: 'Resposta pelos dados do sistema',
+      answerTitle: 'Resposta do agente',
+      answer: customQuestion
+        ? `Analisei sua pergunta: "${customQuestion}". Pelos dados atuais, a rede tem ${metrics.chargers.length} carregadores, ${active} sessoes ativas, ${waiting} usuarios em fila e risco ${forecast.risk}.`
+        : 'Digite uma pergunta interna sobre locais, carregadores, sessoes, energia, pagamentos ou fila para o agente cruzar os dados do sistema.'
+    }
+  ];
+}
+
+export function renderGoodweAiAgent(state, context, { drawer = false } = {}) {
   const forecast = buildDemandForecast(state, context.establishment.id);
+  const metrics = context.estMetrics;
+  const topics = aiTopics({ metrics, forecast, state });
+  const selectedTopicId = state.ui.selectedAiTopic ?? 'station-devices';
+  const selectedTopic = topics.find((topic) => topic.id === selectedTopicId) ?? topics[0];
 
   return `
-    <section class="surface panel" data-testid="mvp-ai-panel">
-      ${sectionHeader({ title: 'Inteligencia Artificial', subtitle: 'Previsao de demanda e ocupacao por estabelecimento.' })}
-      <div class="kpi-grid four-cols">
-        ${kpiCard({ label: 'Demanda atual', value: `${forecast.demandNow} kW`, help: 'agora' })}
-        ${kpiCard({ label: 'Previsao 30 min', value: `${forecast.demand30} kW`, help: 'demanda futura' })}
-        ${kpiCard({ label: 'Previsao 60 min', value: `${forecast.demand60} kW`, help: 'demanda futura' })}
-        ${kpiCard({ label: 'Limite', value: `${forecast.limit} kW`, help: 'limite contratado' })}
-        ${kpiCard({ label: 'Ocupacao atual', value: `${forecast.occupancyNow}%`, help: 'tempo real' })}
-        ${kpiCard({ label: 'Ocupacao 30 min', value: `${forecast.occupancy30}%`, help: 'projecao' })}
-        ${kpiCard({ label: 'Ocupacao 60 min', value: `${forecast.occupancy60}%`, help: 'projecao' })}
-        ${kpiCard({ label: 'Risco', value: forecast.risk, help: 'curto prazo', accent: forecast.risk === 'Alto' ? 'danger' : forecast.risk === 'Medio' ? 'warn' : 'good' })}
+    <section class="goodwe-ai-agent ${drawer ? 'goodwe-ai-drawer' : 'surface panel sems-ai-panel'}" data-testid="${
+      drawer ? 'goodwe-ai-drawer' : 'mvp-ai-panel'
+    }">
+      <header class="goodwe-ai-header">
+        <h2>${drawer ? 'Agente de IA GoodWe' : 'GoodWe AI Agent'}</h2>
+        <div class="goodwe-ai-window-actions">
+          <button type="button" aria-label="Expandir agente">⛶</button>
+          <button type="button" data-action="close-assistant" aria-label="Fechar agente">×</button>
+        </div>
+      </header>
+      <button type="button" class="goodwe-ai-side-icon" aria-label="Menu do agente">≡</button>
+      <button type="button" class="goodwe-ai-new-chat" aria-label="Nova pergunta">⊞</button>
+      <div class="goodwe-ai-intro">
+        <img src="${assets.assistant}" alt="" />
+        <h3>Ola! Sou a Assistente de IA da GoodWe.</h3>
+        <p>Se tiver duvidas sobre nossos produtos ou o sistema, fique a vontade para perguntar.</p>
       </div>
-      <article class="assistant-card">
-        <h3>Recomendacoes objetivas</h3>
-        <ul>${forecast.recommendations.map((line) => `<li>${line}</li>`).join('')}</ul>
-      </article>
-    </section>
+      <div class="goodwe-ai-body">
+        <aside class="goodwe-ai-topic-list" aria-label="Perguntas internas do sistema">
+          ${topics
+            .filter((topic) => topic.id !== 'custom' || state.ui.aiChatQuestion)
+            .map(
+              (topic) => `
+          <button
+            type="button"
+            class="${topic.id === selectedTopic.id ? 'is-active' : ''}"
+            data-action="select-ai-topic"
+            data-topic="${topic.id}"
+          >
+            <strong>${topic.title}</strong>
+            <span>${topic.subtitle}</span>
+          </button>`
+            )
+            .join('')}
+        </aside>
+        <article class="assistant-card sems-ai-answer goodwe-ai-answer">
+          <small>Resposta interna</small>
+          <h3>${selectedTopic.answerTitle}</h3>
+          <p>${selectedTopic.answer}</p>
+          <ul>${forecast.recommendations.map((line) => `<li>${line}</li>`).join('')}</ul>
+        </article>
+      </div>
+      <form class="goodwe-ai-compose" data-form="assistant-question">
+        <button type="button" data-action="select-ai-topic" data-topic="station-devices">Usina/Dispositivos ›</button>
+        <input name="question" value="${state.ui.aiChatQuestion ?? ''}" placeholder="Faca-me qualquer pergunta sobre o sistema." required />
+        <button type="submit" aria-label="Enviar pergunta">↑</button>
+      </form>
+    </section>`;
+}
+
+function aiSection(state, context) {
+  return `
+    ${renderGoodweAiAgent(state, context)}
     <section class="surface panel" data-testid="mvp-architecture-panel">
       ${sectionHeader({ title: 'Arquitetura funcional', subtitle: 'GoodWe administra. Estabelecimento monitora dados vinculados.' })}
       <div class="architecture-flow">
@@ -811,8 +1250,25 @@ function reportsSection(state, context) {
   });
 
   return `
-    <section class="surface panel" data-testid="mvp-reports-panel">
+    <section class="surface panel sems-report-center" data-testid="mvp-reports-panel">
       ${sectionHeader({ title: 'Relatorios', subtitle: 'Consolidados por sessoes, energia e valores.' })}
+      <div class="sems-report-toolbar">
+        <span>Nao inscrito</span>
+        <button type="button" class="sems-toggle" aria-label="Assinatura de relatorios"><i></i></button>
+        <button type="button" class="sems-secondary-action">Meus relatorios</button>
+      </div>
+      <div class="sems-report-grid">
+        ${semsReportCard({
+          icon: assets.icons.reports,
+          title: 'Relatorio comercial',
+          lines: ['Geracao de receita por estabelecimento', 'Comparacao de varias unidades']
+        })}
+        ${semsReportCard({
+          icon: assets.icons.devices,
+          title: 'Relatorio de carregadores',
+          lines: ['Dados de operacao por equipamento', 'Comparativo de multiplos dispositivos']
+        })}
+      </div>
       <form class="inline-form" data-form="mvp-report-filter">
         ${segmentedTabs({
           name: 'reportPeriod',
@@ -928,7 +1384,7 @@ export function renderMvpManagerPage(state, route) {
     if (tab === 'overview') {
       content = goodweOverview(state);
     } else if (tab === 'establishments') {
-      content = goodweOverview(state);
+      content = goodweEstablishmentsPage(state);
     } else if (tab === 'establishment') {
       content = establishmentArea(state, context);
     } else if (tab === 'location') {

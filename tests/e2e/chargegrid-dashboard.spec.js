@@ -21,6 +21,16 @@ test('MVP exibe visão executiva com indicadores essenciais', async ({ page }) =
   await expect(page.getByTestId('mvp-overview-recommendation')).toContainText('Fila atual');
 });
 
+test('Mapa mundial mostra carregadores por endereco cadastrado', async ({ page }) => {
+  await login(page, 'goodwe@teste.com', 'teste');
+
+  await expect(page.getByTestId('world-charger-map')).toBeVisible();
+  await expect(page.getByTestId('google-world-map')).toBeVisible();
+  await expect(page.getByTestId('mvp-overview-kpis')).toContainText('Station Number');
+  await expect(page.locator('[data-form="google-map-address-search"]')).toHaveCount(0);
+  await expect(page.getByTestId('world-map-popover')).toHaveCount(0);
+});
+
 test('MVP mostra carregadores, sessões e tarifação', async ({ page }) => {
   await login(page, 'goodwe@teste.com', 'teste');
 

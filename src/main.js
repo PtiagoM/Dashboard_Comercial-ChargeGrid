@@ -1,8 +1,9 @@
 ﻿import { renderAdminSimulatorPage } from './pages/admin.js';
 import { renderAuthPage } from './pages/auth.js';
 import { renderDriverPage } from './pages/driver.js';
-import { renderMvpManagerPage } from './pages/mvp-manager.js';
+import { renderGoodweAiAgent, renderMvpManagerPage } from './pages/mvp-manager.js';
 import { renderQuickChargerPage, renderQuickPaymentPage, renderQuickTracking } from './pages/quick.js';
+import { geocodeAddressForPayload, geocodeMapSearch, initGoogleWorldMap } from './services/google-maps.js';
 import './styles/main.css';
 import {
   AUTH_PROFILES,
@@ -11,8 +12,10 @@ import {
   getCurrentAccount,
   getCurrentUser,
   getLocationById,
-  resolveHomeHash
+  resolveHomeHash,
+  getEstablishmentById
 } from './state/store.js';
+import { establishmentMetrics } from './state/metrics.js';
 
 const app = document.querySelector('#app');
 const store = createStore();
@@ -134,6 +137,32 @@ function wrapWithFlash(html, state) {
     ${html}`;
 }
 
+function renderAssistantDrawer(state) {
+  if (!state.ui.assistantOpen) return '';
+
+  const account = getCurrentAccount(state);
+  if (!account || ![AUTH_PROFILES.GOODWE, AUTH_PROFILES.ESTABELECIMENTO].includes(account.profile)) return '';
+
+  const establishmentId =
+    account.profile === AUTH_PROFILES.ESTABELECIMENTO
+      ? account.establishmentId
+      : state.ui.selectedEstablishmentId ?? state.establishments[0]?.id;
+  const establishment = getEstablishmentById(state, establishmentId);
+  if (!establishment) return '';
+
+  return `
+    <div class="goodwe-ai-drawer-layer" data-testid="goodwe-ai-drawer-layer">
+      ${renderGoodweAiAgent(
+        state,
+        {
+          establishment,
+          estMetrics: establishmentMetrics(state, establishment.id)
+        },
+        { drawer: true }
+      )}
+    </div>`;
+}
+
 function render() {
   const state = store.getState();
   const route = parseRoute();
@@ -175,7 +204,10 @@ function render() {
     return;
   }
 
-  app.innerHTML = wrapWithFlash(output.html, state);
+  app.innerHTML = wrapWithFlash(`${output.html}${renderAssistantDrawer(state)}`, state);
+  initGoogleWorldMap(state, (locationId) => {
+    store.dispatch({ type: 'SET_UI', payload: { selectedMapLocationId: locationId } });
+  });
 }
 
 function setFlash(message, tone = 'info') {
@@ -203,8 +235,13 @@ app.addEventListener('click', (event) => {
   if (action === 'open-assistant') {
     const account = getCurrentAccount(store.getState());
     if (account && (account.profile === AUTH_PROFILES.GOODWE || account.profile === AUTH_PROFILES.ESTABELECIMENTO)) {
-      window.location.hash = '#/mvp/ai';
+      store.dispatch({ type: 'SET_UI', payload: { assistantOpen: true } });
     }
+    return;
+  }
+
+  if (action === 'close-assistant') {
+    store.dispatch({ type: 'SET_UI', payload: { assistantOpen: false } });
     return;
   }
 
@@ -231,6 +268,16 @@ app.addEventListener('click', (event) => {
 
   if (action === 'select-session') {
     store.dispatch({ type: 'SET_UI', payload: { selectedSessionId: target.dataset.sessionId } });
+    return;
+  }
+
+  if (action === 'select-map-location') {
+    store.dispatch({ type: 'SET_UI', payload: { selectedMapLocationId: target.dataset.locationId } });
+    return;
+  }
+
+  if (action === 'select-ai-topic') {
+    store.dispatch({ type: 'SET_UI', payload: { selectedAiTopic: target.dataset.topic } });
     return;
   }
 
@@ -293,7 +340,7 @@ app.addEventListener('click', (event) => {
   }
 });
 
-app.addEventListener('submit', (event) => {
+app.addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = event.target;
   const formType = form.dataset.form;
@@ -340,11 +387,36 @@ app.addEventListener('submit', (event) => {
   }
 
   if (formType === 'assistant-question') {
-    setFlash('Resposta gerada a partir dos dados simulados da plataforma.', 'info');
+    store.dispatch({
+      type: 'SET_UI',
+      payload: {
+        aiChatQuestion: payload.question,
+        selectedAiTopic: 'custom'
+      }
+    });
+    setFlash('Resposta gerada a partir dos dados internos da plataforma.', 'info');
+    return;
+  }
+
+  if (formType === 'google-map-address-search') {
+    try {
+      const result = await geocodeMapSearch(payload.address);
+      store.dispatch({
+        type: 'SET_UI',
+        payload: {
+          mapSearchAddress: payload.address,
+          mapSearchResult: result
+        }
+      });
+      setFlash('Endereco localizado no Google Maps.', 'good');
+    } catch {
+      setFlash('Nao consegui localizar esse endereco no Google Maps.', 'danger');
+    }
     return;
   }
 
   if (formType === 'create-establishment') {
+    const coordinates = await geocodeAddressForPayload(payload);
     const result = store.dispatch({
       type: 'CREATE_ESTABLISHMENT',
       payload: {
@@ -360,6 +432,10 @@ app.addEventListener('submit', (event) => {
         number: payload.number,
         complement: payload.complement,
         zipCode: payload.zipCode,
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude,
+        geocodingPrecision: coordinates.geocodingPrecision,
+        formattedAddress: coordinates.formattedAddress,
         locationName: payload.locationName,
         locationDescription: payload.locationDescription,
         pricePerKwh: Number(payload.pricePerKwh),
@@ -398,6 +474,7 @@ app.addEventListener('submit', (event) => {
   }
 
   if (formType === 'create-location') {
+    const coordinates = await geocodeAddressForPayload(payload);
     const result = store.dispatch({
       type: 'CREATE_LOCATION',
       payload: {
@@ -409,6 +486,10 @@ app.addEventListener('submit', (event) => {
         city: payload.city,
         state: payload.state,
         zipCode: payload.zipCode,
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude,
+        geocodingPrecision: coordinates.geocodingPrecision,
+        formattedAddress: coordinates.formattedAddress,
         description: payload.description,
         initialChargers: Number(payload.initialChargers),
         status: payload.status

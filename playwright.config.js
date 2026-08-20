@@ -1,5 +1,7 @@
 import { defineConfig, devices, expect as playwrightExpect } from '@playwright/test';
 
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:5173';
+
 playwrightExpect.extend({
   async toMatchText(locator, expected) {
     const text = (await locator.textContent()) ?? '';
@@ -20,13 +22,13 @@ export default defineConfig({
     timeout: 5000
   },
   use: {
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure'
   },
   webServer: {
     command: 'npm run dev',
-    url: 'http://127.0.0.1:5173',
+    url: baseURL,
     reuseExistingServer: !process.env.CI
   },
   projects: [
