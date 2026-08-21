@@ -17,5 +17,8 @@
     "@playwright/test": "latest",
     "vite": "latest",
     "vitest": "latest"
+  },
+  "dependencies": {
+    "lucide": "^1.33.0"
   }
 }

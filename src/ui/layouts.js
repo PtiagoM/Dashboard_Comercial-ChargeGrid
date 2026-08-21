@@ -9,10 +9,10 @@ function assistantOrb() {
 }
 
 function sidebarItem(item, activePath) {
-  const isActive = activePath === item.path;
+  const isActive = activePath === item.path || item.activeFor?.includes(activePath);
   return `
     <a class="sidebar-item ${isActive ? 'is-active' : ''}" href="${item.href}" title="${item.label}" aria-label="${item.label}" data-testid="${item.testId ?? ''}">
-      ${item.icon ? `<img src="${item.icon}" alt="" />` : `<span class="menu-char">${item.char ?? '>'}</span>`}
+      ${item.iconName ? `<i class="sidebar-lucide" data-lucide="${item.iconName}" aria-hidden="true"></i>` : item.icon ? `<img src="${item.icon}" alt="" />` : `<span class="menu-char">${item.char ?? '>'}</span>`}
       <span class="sidebar-tooltip">${item.label}</span>
     </a>`;
 }
@@ -40,17 +40,10 @@ export function renderDesktopShell({
       <aside class="sidebar" data-testid="sidebar">
         <a class="sidebar-logo" href="#/mvp/overview" aria-label="GoodWe">
           <img class="logo-collapsed" src="${assets.logoCollapsed}" alt="GoodWe" />
-          <small>SEMS+</small>
         </a>
         <nav class="sidebar-nav">
           ${menu.map((item) => sidebarItem(item, activePath)).join('')}
         </nav>
-        <div class="sidebar-footer">
-          <a href="#/logout" class="sidebar-item">
-            <img src="${assets.icons.setting}" alt="" />
-            <span class="sidebar-tooltip">Sair</span>
-          </a>
-        </div>
       </aside>
       <main class="main-area">
         <header class="topbar" data-testid="topbar">
@@ -66,6 +59,12 @@ export function renderDesktopShell({
             <span class="profile-chip">${profile}</span>
             <span class="profile-name">${userName}</span>
             <img class="avatar" src="${assets.avatar}" alt="Perfil" />
+            <a class="topbar-account-action" href="#/mvp/settings" aria-label="Configuracoes" title="Configuracoes">
+              <i data-lucide="settings" aria-hidden="true"></i>
+            </a>
+            <a class="topbar-account-action is-logout" href="#/logout" aria-label="Sair do sistema" title="Sair do sistema">
+              <i data-lucide="log-out" aria-hidden="true"></i>
+            </a>
           </div>
         </header>
         <section class="page-content">

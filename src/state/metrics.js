@@ -60,12 +60,18 @@ function buildLocationSummary(state, location) {
   const waiting = state.queues.filter(
     (item) => item.locationId === location.id && item.status === 'waiting'
   ).length;
+  const energy = state.energyByLocation?.[location.id] ?? state.energyByEstablishment[location.establishmentId];
+  const healthScore = chargers.length
+    ? Math.round(chargers.reduce((sum, charger) => sum + Number(charger.healthScore ?? 92), 0) / chargers.length)
+    : 100;
 
   return {
     location,
     chargers,
     sessions,
     waiting,
+    energy,
+    healthScore,
     ...chargerStats,
     sessionsNow: sessionStats.activeSessions.length,
     deliveredMonth: sessionStats.deliveredMonth,
@@ -101,6 +107,10 @@ export function locationMetrics(state, locationId) {
   const sessions = getSessionsByLocation(state, location.id);
   const chargerStats = summarizeChargers(chargers);
   const sessionStats = summarizeSessions(sessions);
+  const energy = state.energyByLocation?.[location.id] ?? state.energyByEstablishment[location.establishmentId];
+  const healthScore = chargers.length
+    ? Math.round(chargers.reduce((sum, charger) => sum + Number(charger.healthScore ?? 92), 0) / chargers.length)
+    : 100;
 
   return {
     location,
@@ -108,6 +118,8 @@ export function locationMetrics(state, locationId) {
     chargers,
     sessions,
     queue: state.queues.filter((item) => item.locationId === location.id),
+    energy,
+    healthScore,
     ...chargerStats,
     sessionsNow: sessionStats.activeSessions.length,
     deliveredToday: sessionStats.deliveredToday,

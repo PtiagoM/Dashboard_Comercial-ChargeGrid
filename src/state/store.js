@@ -5,29 +5,79 @@ const SYNC_EVENT = 'chargegrid:state-sync';
 
 const GOODWE_ALLOWED_TABS = new Set([
   'overview',
+  'clients',
+  'client',
+  'new-client',
   'establishments',
+  'new-establishment',
   'establishment',
   'locations',
+  'new-location',
   'location',
+  'charger',
   'chargers',
   'sessions',
+  'operations',
+  'installations',
+  'installation',
+  'contracts',
+  'contract',
+  'finance',
   'energy',
   'pricing',
   'ai',
-  'reports'
+  'reports',
+  'support',
+  'ticket',
+  'audit',
+  'expansion',
+  'settings'
 ]);
 
 const ESTABLISHMENT_ALLOWED_TABS = new Set([
   'overview',
   'locations',
   'location',
+  'charger',
   'chargers',
   'sessions',
+  'operations',
   'energy',
   'pricing',
+  'finance',
+  'invoices',
+  'contract',
+  'support',
+  'ticket',
+  'documents',
   'ai',
-  'reports'
+  'reports',
+  'settings'
 ]);
+
+export const PERMISSIONS = {
+  NETWORK_VIEW: 'network:view',
+  CLIENT_MANAGE: 'client:manage',
+  STRUCTURE_MANAGE: 'structure:manage',
+  CONTRACT_MANAGE: 'contract:manage',
+  INSTALLATION_MANAGE: 'installation:manage',
+  FINANCE_VIEW: 'finance:view',
+  SUPPORT_VIEW: 'support:view',
+  SUPPORT_CREATE: 'support:create',
+  SUPPORT_MANAGE: 'support:manage',
+  AUDIT_VIEW: 'audit:view',
+  SETTINGS_MANAGE: 'settings:manage'
+};
+
+const PROFILE_PERMISSIONS = {
+  [AUTH_PROFILES.GOODWE]: new Set(Object.values(PERMISSIONS)),
+  [AUTH_PROFILES.ESTABELECIMENTO]: new Set([
+    PERMISSIONS.FINANCE_VIEW,
+    PERMISSIONS.SUPPORT_VIEW,
+    PERMISSIONS.SUPPORT_CREATE
+  ]),
+  [AUTH_PROFILES.USUARIO]: new Set()
+};
 
 const round = (value) => Math.round((value + Number.EPSILON) * 100) / 100;
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -190,6 +240,35 @@ function buildDefaultEnergySnapshot() {
   };
 }
 
+function energyForCharger(state, charger) {
+  return state.energyByLocation?.[charger.locationId] ?? state.energyByEstablishment[charger.establishmentId];
+}
+
+function energyForAction(state, payload) {
+  return (payload.locationId && state.energyByLocation?.[payload.locationId]) || state.energyByEstablishment[payload.establishmentId];
+}
+
+function syncEstablishmentEnergy(state, establishmentId) {
+  const snapshots = state.locations
+    .filter((location) => location.establishmentId === establishmentId)
+    .map((location) => state.energyByLocation?.[location.id])
+    .filter(Boolean);
+
+  if (!snapshots.length) return;
+
+  const total = (key) => round(snapshots.reduce((sum, item) => sum + Number(item[key] ?? 0), 0));
+  const aggregate = state.energyByEstablishment[establishmentId] ?? buildDefaultEnergySnapshot();
+  aggregate.demandKw = total('demandKw');
+  aggregate.contractLimitKw = total('contractLimitKw');
+  aggregate.chargerLoadKw = total('chargerLoadKw');
+  aggregate.baseLoadKw = total('baseLoadKw');
+  aggregate.solarKw = total('solarKw');
+  aggregate.batteryKw = total('batteryKw');
+  aggregate.batterySocPercent = round(total('batterySocPercent') / snapshots.length);
+  computeEnergyState(aggregate);
+  state.energyByEstablishment[establishmentId] = aggregate;
+}
+
 function calculateAppliedTariff({ state, establishment, energySnapshot }) {
   const baseRate = establishment?.pricePerKwh ?? 2.95;
   const now = new Date(state.now);
@@ -331,6 +410,13 @@ function finalizeSession(state, sessionId, reason = 'manual') {
     session.payment.status = 'Aprovado';
   }
 
+  const payment = state.payments?.find((item) => item.sessionId === session.id);
+  if (payment) {
+    payment.status = session.payment.status;
+    payment.capturedAmount = finalAmount;
+    payment.updatedAt = state.now;
+  }
+
   if (charger) {
     charger.status = 'available';
     charger.currentPowerKw = 0;
@@ -340,11 +426,12 @@ function finalizeSession(state, sessionId, reason = 'manual') {
     charger.lastCommunication = state.now;
     charger.utilizationPercent = Math.max(8, charger.utilizationPercent - 2);
 
-    const energy = state.energyByEstablishment[charger.establishmentId];
+    const energy = energyForCharger(state, charger);
     if (energy) {
       energy.chargerLoadKw = Math.max(0, energy.chargerLoadKw - session.powerKw);
       energy.demandKw = Math.max(0, energy.baseLoadKw + energy.chargerLoadKw);
       computeEnergyState(energy);
+      syncEstablishmentEnergy(state, charger.establishmentId);
     }
 
     releaseNextQueue(state, session.establishmentId, charger.id);
@@ -366,7 +453,7 @@ function buildNewSession({ state, payload, paymentStatus }) {
   }
 
   const establishment = state.establishments.find((item) => item.id === charger.establishmentId);
-  const energy = state.energyByEstablishment[charger.establishmentId];
+  const energy = energyForCharger(state, charger);
   const user = state.users.find((item) => item.id === payload.driverId);
 
   if (!establishment || !energy) {
@@ -466,6 +553,20 @@ function buildNewSession({ state, payload, paymentStatus }) {
   };
 
   state.sessions.unshift(session);
+  state.payments ||= [];
+  state.payments.unshift({
+    id: nextId('PAY', state.payments),
+    sessionId: session.id,
+    establishmentId: session.establishmentId,
+    locationId: session.locationId,
+    driverId: session.driverId,
+    method: session.payment.method,
+    status: session.payment.status,
+    authorizedAmount: session.limitAmount,
+    capturedAmount: 0,
+    createdAt: state.now,
+    updatedAt: state.now
+  });
 
   charger.status = 'charging';
   charger.linkedSessionId = session.id;
@@ -478,6 +579,7 @@ function buildNewSession({ state, payload, paymentStatus }) {
   energy.chargerLoadKw = round(energy.chargerLoadKw + allocatedPowerKw);
   energy.demandKw = round(energy.baseLoadKw + energy.chargerLoadKw);
   computeEnergyState(energy);
+  syncEstablishmentEnergy(state, charger.establishmentId);
 
   return { ok: true, session, message: 'Sessao iniciada com sucesso.' };
 }
@@ -511,7 +613,8 @@ function runTick(state) {
 
   toFinalize.forEach((entry) => finalizeSession(state, entry.sessionId, entry.reason));
 
-  Object.values(state.energyByEstablishment).forEach((energy) => {
+  const energySnapshots = Object.values(state.energyByLocation ?? state.energyByEstablishment);
+  energySnapshots.forEach((energy) => {
     energy.baseLoadKw = round(Math.max(0, energy.baseLoadKw + (Math.random() - 0.5) * 4));
     energy.demandKw = round(energy.baseLoadKw + energy.chargerLoadKw);
     energy.solarKw = round(Math.max(0, energy.solarKw + (Math.random() - 0.5) * 5));
@@ -520,6 +623,8 @@ function runTick(state) {
     );
     computeEnergyState(energy);
   });
+
+  state.establishments.forEach((establishment) => syncEstablishmentEnergy(state, establishment.id));
 
   state.establishments.forEach((establishment) => {
     tryReleaseQueue(state, establishment.id);
@@ -551,6 +656,10 @@ function normalizeLoadedState(parsed) {
     energyByEstablishment: {
       ...fresh.energyByEstablishment,
       ...(parsed.energyByEstablishment ?? {})
+    },
+    energyByLocation: {
+      ...fresh.energyByLocation,
+      ...(parsed.energyByLocation ?? {})
     }
   };
 
@@ -558,10 +667,45 @@ function normalizeLoadedState(parsed) {
     next.chargerMovements = [];
   }
 
+  [
+    'payments',
+    'alerts',
+    'predictions',
+    'events',
+    'clients',
+    'contacts',
+    'installations',
+    'supportTickets',
+    'documents',
+    'notifications',
+    'expansionOpportunities',
+    'auditLogs'
+  ].forEach((key) => {
+    if (!Array.isArray(next[key])) next[key] = [];
+  });
+
+  fresh.clients.forEach((client) => {
+    if (!next.clients.some((item) => item.id === client.id)) next.clients.push(client);
+  });
+
+  fresh.contacts.forEach((contact) => {
+    if (!next.contacts.some((item) => item.id === contact.id)) next.contacts.push(contact);
+  });
+
   fresh.establishments.forEach((establishment) => {
     if (!next.establishments.some((item) => item.id === establishment.id)) {
       next.establishments.push(establishment);
     }
+  });
+
+  next.establishments.forEach((establishment) => {
+    establishment.clientId ||= fresh.establishments.find((item) => item.id === establishment.id)?.clientId ?? null;
+  });
+
+  ['installations', 'supportTickets', 'documents', 'notifications', 'expansionOpportunities', 'auditLogs'].forEach((key) => {
+    fresh[key].forEach((record) => {
+      if (!next[key].some((item) => item.id === record.id)) next[key].push(record);
+    });
   });
 
   fresh.locations.forEach((seedLocation) => {
@@ -576,6 +720,9 @@ function normalizeLoadedState(parsed) {
         currentLocation[key] = seedLocation[key];
       }
     });
+    currentLocation.coverImage ||= seedLocation.coverImage;
+    currentLocation.gallery ||= seedLocation.gallery ?? [];
+    currentLocation.operatingHours ||= seedLocation.operatingHours ?? '24 horas';
   });
 
   fresh.chargers.forEach((charger) => {
@@ -634,12 +781,55 @@ function getCurrentAccountFromState(state) {
   return state.accounts.find((account) => account.userId === user.id) ?? null;
 }
 
-function ensureGoodweAction(next) {
+export function hasPermission(state, permission, account = getCurrentAccountFromState(state)) {
+  if (!account || account.status !== 'Ativo') return false;
+  return PROFILE_PERMISSIONS[account.profile]?.has(permission) ?? false;
+}
+
+export function canAccessRecord(state, record, account = getCurrentAccountFromState(state)) {
+  if (!account || account.status !== 'Ativo') return false;
+  if (account.profile === AUTH_PROFILES.GOODWE) return true;
+  if (account.profile === AUTH_PROFILES.ESTABELECIMENTO) {
+    const establishmentId = record?.establishmentId ??
+      (state.establishments.some((item) => item.id === record?.id) ? record.id : null);
+    return Boolean(establishmentId && establishmentId === account.establishmentId);
+  }
+  return false;
+}
+
+function authorize(next, permission, record = null) {
   const account = getCurrentAccountFromState(next);
-  if (!isGoodweAccount(account)) {
-    return { ok: false, message: 'Apenas GoodWe pode administrar esta estrutura.' };
+  if (!hasPermission(next, permission, account)) {
+    return { ok: false, message: 'Seu perfil nao possui permissao para esta acao.' };
+  }
+  if (record && !canAccessRecord(next, record, account)) {
+    return { ok: false, message: 'Este registro nao pertence ao escopo autorizado da conta.' };
   }
   return { ok: true, account };
+}
+
+function audit(next, { action, entityType, entityId, summary, reason = '', origin = 'Backoffice', changes = [] }) {
+  const account = getCurrentAccountFromState(next);
+  const user = next.users.find((item) => item.id === account?.userId);
+  next.auditLogs ||= [];
+  next.auditLogs.unshift({
+    id: nextId('audit', next.auditLogs),
+    at: next.now,
+    userId: user?.id ?? 'system',
+    userName: user?.name ?? 'Sistema ChargeGrid',
+    profile: account?.profile ?? 'SYSTEM',
+    action,
+    entityType,
+    entityId,
+    summary,
+    origin,
+    reason,
+    changes
+  });
+}
+
+function ensureGoodweAction(next) {
+  return authorize(next, PERMISSIONS.STRUCTURE_MANAGE);
 }
 
 function getFirstLocationId(next, establishmentId) {
@@ -665,7 +855,11 @@ function createLocationRecord(next, payload) {
     geocodingPrecision: coordinates.geocodingPrecision,
     formattedAddress: payload.formattedAddress ?? '',
     description: payload.description ?? '',
-    status: payload.status ?? 'Ativo'
+    status: payload.status ?? 'Ativo',
+    coverImage: payload.coverImage || '/assets/sems/plants/136287ad-ae2c-4034-bb53-015701b5fe9d.jpg',
+    gallery: [payload.galleryImage1, payload.galleryImage2].filter(Boolean),
+    operatingHours: payload.operatingHours || '24 horas',
+    operationalNotes: payload.operationalNotes ?? ''
   };
 }
 
@@ -687,7 +881,18 @@ function createChargerRecord(next, payload) {
     todayRevenue: 0,
     utilizationPercent: 0,
     lastCommunication: next.now,
-    technicalNotes: payload.technicalNotes ?? ''
+    technicalNotes: payload.technicalNotes ?? '',
+    ports: Number(payload.ports ?? 1),
+    connectionType: payload.connectionType || 'Tipo 2',
+    firmware: payload.firmware || 'Nao informado',
+    image: payload.image || '/assets/sems/devices/charging_pile_off.b86d796d.png',
+    healthScore: Number(payload.healthScore ?? 96),
+    anomaly: null,
+    assetTag: payload.assetTag || payload.internalId || publicId,
+    warrantyEndDate: payload.warrantyEndDate || '',
+    maintenancePlan: payload.maintenancePlan || 'Preventiva semestral',
+    nextMaintenanceDate: payload.nextMaintenanceDate || '',
+    commissioningStatus: payload.commissioningStatus || 'Pendente'
   };
 }
 
@@ -791,13 +996,14 @@ export function createStore() {
         break;
       }
       case 'UPDATE_ENERGY': {
-        const energy = next.energyByEstablishment[action.payload.establishmentId];
+        const energy = energyForAction(next, action.payload);
         if (energy) {
           Object.assign(energy, action.payload.patch);
           if (energy.baseLoadKw + energy.chargerLoadKw !== energy.demandKw) {
             energy.demandKw = round(energy.baseLoadKw + energy.chargerLoadKw);
           }
           computeEnergyState(energy);
+          if (action.payload.locationId) syncEstablishmentEnergy(next, action.payload.establishmentId);
         }
         break;
       }
@@ -837,47 +1043,267 @@ export function createStore() {
         break;
       }
       case 'SIMULATE_PEAK': {
-        const energy = next.energyByEstablishment[action.payload.establishmentId];
+        const energy = energyForAction(next, action.payload);
         if (energy) {
           energy.baseLoadKw = round(Math.max(0, energy.baseLoadKw + 28));
           energy.demandKw = round(energy.baseLoadKw + energy.chargerLoadKw);
           computeEnergyState(energy);
+          if (action.payload.locationId) syncEstablishmentEnergy(next, action.payload.establishmentId);
           tryReleaseQueue(next, action.payload.establishmentId);
         }
         break;
       }
       case 'SIMULATE_CRITICAL': {
-        const energy = next.energyByEstablishment[action.payload.establishmentId];
+        const energy = energyForAction(next, action.payload);
         if (energy) {
           energy.batterySocPercent = 33;
           energy.baseLoadKw = round(Math.max(energy.baseLoadKw, energy.contractLimitKw - 15));
           energy.demandKw = round(energy.baseLoadKw + energy.chargerLoadKw);
           computeEnergyState(energy);
+          if (action.payload.locationId) syncEstablishmentEnergy(next, action.payload.establishmentId);
         }
         break;
       }
       case 'SIMULATE_FAVORABLE': {
-        const energy = next.energyByEstablishment[action.payload.establishmentId];
+        const energy = energyForAction(next, action.payload);
         if (energy) {
           energy.baseLoadKw = Math.max(0, energy.baseLoadKw - 22);
           energy.solarKw = energy.solarKw + 18;
           energy.batterySocPercent = Math.min(98, energy.batterySocPercent + 14);
           energy.demandKw = round(energy.baseLoadKw + energy.chargerLoadKw);
           computeEnergyState(energy);
+          if (action.payload.locationId) syncEstablishmentEnergy(next, action.payload.establishmentId);
           tryReleaseQueue(next, action.payload.establishmentId);
         }
         break;
       }
       case 'SIMULATE_ALERT': {
-        const energy = next.energyByEstablishment[action.payload.establishmentId];
+        const energy = energyForAction(next, action.payload);
         if (energy) {
           energy.baseLoadKw = Math.min(energy.contractLimitKw - 6, energy.baseLoadKw + 12);
           energy.solarKw = Math.max(0, energy.solarKw - 6);
           energy.batterySocPercent = Math.max(35, energy.batterySocPercent - 10);
           energy.demandKw = round(energy.baseLoadKw + energy.chargerLoadKw);
           computeEnergyState(energy);
+          if (action.payload.locationId) syncEstablishmentEnergy(next, action.payload.establishmentId);
           tryReleaseQueue(next, action.payload.establishmentId);
         }
+        break;
+      }
+      case 'CREATE_CLIENT': {
+        const permission = authorize(next, PERMISSIONS.CLIENT_MANAGE);
+        const payload = action.payload;
+        if (!permission.ok) {
+          result = permission;
+          break;
+        }
+        if (!payload.name?.trim() || !payload.corporateName?.trim() || !payload.document?.trim()) {
+          result = { ok: false, message: 'Nome, razao social e documento sao obrigatorios.' };
+          break;
+        }
+        if (next.clients.some((item) => item.document === payload.document.trim())) {
+          result = { ok: false, message: 'Ja existe um cliente com este documento.' };
+          break;
+        }
+        const clientId = createEntityId('cli', payload.name, next.clients);
+        const client = {
+          id: clientId,
+          name: payload.name.trim(),
+          corporateName: payload.corporateName.trim(),
+          document: payload.document.trim(),
+          segment: payload.segment || 'Comercial',
+          tier: payload.tier || 'Growth',
+          lifecycle: payload.lifecycle || 'Onboarding',
+          status: payload.status || 'Ativo',
+          healthScore: 100,
+          owner: payload.owner || permission.account.email,
+          primaryContactId: null,
+          city: payload.city || '',
+          state: payload.state || '',
+          image: payload.image || '/assets/sems/plants/136287ad-ae2c-4034-bb53-015701b5fe9d.jpg',
+          createdAt: next.now,
+          notes: payload.notes || ''
+        };
+        next.clients.push(client);
+        if (payload.contactName && payload.contactEmail) {
+          const contact = {
+            id: createEntityId('contact', payload.contactName, next.contacts),
+            clientId,
+            name: payload.contactName,
+            role: payload.contactRole || 'Responsavel',
+            email: payload.contactEmail,
+            phone: payload.contactPhone || '',
+            primary: true
+          };
+          next.contacts.push(contact);
+          client.primaryContactId = contact.id;
+        }
+        audit(next, { action: 'CREATE', entityType: 'client', entityId: clientId, summary: `Cliente ${client.name} criado`, reason: payload.reason || 'Novo relacionamento comercial' });
+        result = { ok: true, clientId, message: 'Cliente comercial criado com sucesso.' };
+        break;
+      }
+      case 'UPDATE_CLIENT': {
+        const client = next.clients.find((item) => item.id === action.payload.clientId);
+        const permission = authorize(next, PERMISSIONS.CLIENT_MANAGE, client);
+        if (!client || !permission.ok) {
+          result = client ? permission : { ok: false, message: 'Cliente nao encontrado.' };
+          break;
+        }
+        if (!action.payload.reason?.trim()) {
+          result = { ok: false, message: 'Informe o motivo da alteracao para a auditoria.' };
+          break;
+        }
+        const editable = ['name', 'corporateName', 'segment', 'tier', 'lifecycle', 'status', 'owner', 'city', 'state', 'notes', 'image'];
+        const changes = [];
+        editable.forEach((field) => {
+          if (action.payload[field] !== undefined && action.payload[field] !== client[field]) {
+            changes.push({ field, before: client[field] ?? '', after: action.payload[field] });
+            client[field] = action.payload[field];
+          }
+        });
+        audit(next, { action: 'UPDATE', entityType: 'client', entityId: client.id, summary: `Cadastro de ${client.name} atualizado`, reason: action.payload.reason, changes });
+        result = { ok: true, message: 'Cliente atualizado e alteracao auditada.' };
+        break;
+      }
+      case 'CREATE_CONTRACT': {
+        const permission = authorize(next, PERMISSIONS.CONTRACT_MANAGE);
+        const payload = action.payload;
+        const client = next.clients.find((item) => item.id === payload.clientId);
+        if (!permission.ok || !client) {
+          result = !permission.ok ? permission : { ok: false, message: 'Cliente do contrato nao encontrado.' };
+          break;
+        }
+        if (!payload.name || !payload.startDate || !payload.renewalDate) {
+          result = { ok: false, message: 'Nome, inicio e renovacao do contrato sao obrigatorios.' };
+          break;
+        }
+        const contract = {
+          id: nextId('ctr', next.contracts),
+          code: `CG-CTR-${new Date(next.now).getFullYear()}-${String(next.contracts.length + 1).padStart(3, '0')}`,
+          clientId: client.id,
+          establishmentId: payload.establishmentId || null,
+          name: payload.name,
+          model: payload.model || 'Hibrido',
+          monthlyFee: Number(payload.monthlyFee || 0),
+          perActiveCharger: Number(payload.perActiveCharger || 0),
+          perSession: Number(payload.perSession || 0),
+          revenueSharePercent: Number(payload.revenueSharePercent || 0),
+          marginSharePercent: Number(payload.marginSharePercent || 0),
+          startDate: payload.startDate,
+          renewalDate: payload.renewalDate,
+          billingCycle: payload.billingCycle || 'Mensal',
+          paymentTermsDays: Number(payload.paymentTermsDays || 15),
+          slaHours: Number(payload.slaHours || 8),
+          status: payload.status || 'Em aprovacao',
+          notes: payload.notes || ''
+        };
+        next.contracts.push(contract);
+        if (contract.establishmentId) {
+          const establishment = next.establishments.find((item) => item.id === contract.establishmentId);
+          if (establishment) establishment.contractId = contract.id;
+        }
+        audit(next, { action: 'CREATE', entityType: 'contract', entityId: contract.id, summary: `Contrato ${contract.code} criado para ${client.name}`, reason: payload.reason || 'Formalizacao comercial' });
+        result = { ok: true, contractId: contract.id, message: 'Contrato criado e vinculado ao cliente.' };
+        break;
+      }
+      case 'CREATE_INSTALLATION': {
+        const permission = authorize(next, PERMISSIONS.INSTALLATION_MANAGE);
+        const payload = action.payload;
+        const location = next.locations.find((item) => item.id === payload.locationId && item.establishmentId === payload.establishmentId);
+        const establishment = next.establishments.find((item) => item.id === payload.establishmentId);
+        if (!permission.ok || !location || !establishment) {
+          result = !permission.ok ? permission : { ok: false, message: 'Escopo da implantacao invalido.' };
+          break;
+        }
+        const installation = {
+          id: nextId('ins', next.installations),
+          code: `CG-IMP-${new Date(next.now).getFullYear()}-${String(next.installations.length + 1).padStart(3, '0')}`,
+          clientId: establishment.clientId,
+          establishmentId: establishment.id,
+          locationId: location.id,
+          status: 'Planejada',
+          progress: 0,
+          owner: payload.owner,
+          plannedStart: payload.plannedStart,
+          plannedEnd: payload.plannedEnd,
+          actualEnd: '',
+          checklist: ['Vistoria tecnica', 'Validacao eletrica', 'Infraestrutura civil', 'Instalacao dos equipamentos', 'Comissionamento', 'Aceite do cliente'].map((label, index) => ({ id: `step-${index + 1}`, label, done: false }))
+        };
+        next.installations.push(installation);
+        audit(next, { action: 'CREATE', entityType: 'installation', entityId: installation.id, summary: `Implantacao ${installation.code} criada`, reason: payload.reason || 'Novo ponto contratado' });
+        result = { ok: true, installationId: installation.id, message: 'Plano de implantacao criado.' };
+        break;
+      }
+      case 'TOGGLE_INSTALLATION_STEP': {
+        const installation = next.installations.find((item) => item.id === action.payload.installationId);
+        const permission = authorize(next, PERMISSIONS.INSTALLATION_MANAGE, installation);
+        if (!installation || !permission.ok) {
+          result = installation ? permission : { ok: false, message: 'Implantacao nao encontrada.' };
+          break;
+        }
+        const step = installation.checklist.find((item) => item.id === action.payload.stepId);
+        if (!step) {
+          result = { ok: false, message: 'Etapa nao encontrada.' };
+          break;
+        }
+        step.done = !step.done;
+        const completed = installation.checklist.filter((item) => item.done).length;
+        installation.progress = Math.round((completed / installation.checklist.length) * 100);
+        installation.status = installation.progress === 100 ? 'Concluida' : installation.progress ? 'Em andamento' : 'Planejada';
+        if (installation.progress === 100) installation.actualEnd = next.now.slice(0, 10);
+        audit(next, { action: 'UPDATE', entityType: 'installation', entityId: installation.id, summary: `${step.label}: ${step.done ? 'concluida' : 'reaberta'}`, reason: action.payload.reason || 'Atualizacao de checklist' });
+        result = { ok: true, message: 'Checklist e progresso atualizados.' };
+        break;
+      }
+      case 'CREATE_SUPPORT_TICKET': {
+        const permission = authorize(next, PERMISSIONS.SUPPORT_CREATE);
+        const payload = action.payload;
+        const establishment = next.establishments.find((item) => item.id === payload.establishmentId);
+        if (!permission.ok || !establishment || !canAccessRecord(next, establishment, permission.account)) {
+          result = !permission.ok ? permission : { ok: false, message: 'Estabelecimento fora do escopo autorizado.' };
+          break;
+        }
+        const ticket = {
+          id: nextId('ticket', next.supportTickets),
+          code: `SUP-${new Date(next.now).getFullYear()}-${String(next.supportTickets.length + 1).padStart(4, '0')}`,
+          clientId: establishment.clientId,
+          establishmentId: establishment.id,
+          locationId: payload.locationId || null,
+          chargerId: payload.chargerId || null,
+          category: payload.category || 'Operacao',
+          severity: payload.severity || 'Media',
+          title: payload.title,
+          description: payload.description,
+          status: 'Aberto',
+          slaDueAt: addMinutes(next.now, payload.severity === 'Critica' ? 120 : payload.severity === 'Alta' ? 480 : 1440),
+          owner: 'Triagem GoodWe',
+          requester: payload.requester || permission.account.email,
+          createdAt: next.now,
+          updates: []
+        };
+        next.supportTickets.unshift(ticket);
+        audit(next, { action: 'CREATE', entityType: 'supportTicket', entityId: ticket.id, summary: `Chamado ${ticket.code} aberto`, reason: ticket.title, origin: permission.account.profile === AUTH_PROFILES.GOODWE ? 'Backoffice' : 'Portal Business' });
+        result = { ok: true, ticketId: ticket.id, message: 'Chamado aberto e enviado para a triagem GoodWe.' };
+        break;
+      }
+      case 'UPDATE_SUPPORT_TICKET': {
+        const ticket = next.supportTickets.find((item) => item.id === action.payload.ticketId);
+        const permission = authorize(next, PERMISSIONS.SUPPORT_MANAGE, ticket);
+        if (!ticket || !permission.ok) {
+          result = ticket ? permission : { ok: false, message: 'Chamado nao encontrado.' };
+          break;
+        }
+        const before = { status: ticket.status, owner: ticket.owner };
+        ticket.status = action.payload.status || ticket.status;
+        ticket.owner = action.payload.owner || ticket.owner;
+        if (action.payload.message) ticket.updates.push({ at: next.now, author: permission.account.email, message: action.payload.message });
+        audit(next, { action: 'UPDATE', entityType: 'supportTicket', entityId: ticket.id, summary: `Chamado ${ticket.code} atualizado`, reason: action.payload.reason || action.payload.message || 'Tratativa operacional', changes: [{ field: 'status', before: before.status, after: ticket.status }, { field: 'owner', before: before.owner, after: ticket.owner }] });
+        result = { ok: true, message: 'Chamado atualizado e historico preservado.' };
+        break;
+      }
+      case 'MARK_NOTIFICATION_READ': {
+        const notification = next.notifications.find((item) => item.id === action.payload.notificationId);
+        if (notification) notification.read = true;
         break;
       }
       case 'CREATE_ESTABLISHMENT': {
@@ -926,6 +1352,7 @@ export function createStore() {
 
         next.establishments.push({
           id,
+          clientId: payload.clientId || null,
           name: payload.name,
           corporateName: payload.corporateName,
           cnpj: payload.cnpj,
@@ -939,22 +1366,11 @@ export function createStore() {
           address: `${payload.address}, ${payload.number}`,
           contractId,
           pricePerKwh: Number(payload.pricePerKwh ?? 2.95),
-          folderImage: payload.folderImage ?? ''
+          folderImage: payload.folderImage || '/assets/sems/plants/136287ad-ae2c-4034-bb53-015701b5fe9d.jpg',
+          clientType: payload.clientType ?? 'Comercial',
+          networkEntryDate: payload.networkEntryDate || next.now.slice(0, 10),
+          internalInformation: payload.internalInformation ?? ''
         });
-
-        const location = createLocationRecord(next, {
-          establishmentId: id,
-          name: payload.locationName?.trim() || `${payload.name} - Unidade Principal`,
-          address: payload.address,
-          number: payload.number,
-          complement: payload.complement ?? '',
-          city: payload.city,
-          state: payload.state,
-          zipCode: payload.zipCode,
-          description: payload.locationDescription ?? 'Local principal criado no cadastro inicial.',
-          status: 'Ativo'
-        });
-        next.locations.push(location);
 
         next.energyByEstablishment[id] = buildDefaultEnergySnapshot();
 
@@ -981,15 +1397,16 @@ export function createStore() {
         });
 
         next.ui.selectedEstablishmentId = id;
-        next.ui.selectedLocationId = location.id;
-        next.ui.selectedMapLocationId = location.id;
+        next.ui.selectedLocationId = null;
+
+        audit(next, { action: 'CREATE', entityType: 'establishment', entityId: id, summary: `Estabelecimento ${payload.name} criado`, reason: payload.reason || 'Expansao da estrutura do cliente' });
 
         result = {
           ok: true,
           establishmentId: id,
-          locationId: location.id,
+          locationId: null,
           accountId,
-          message: 'Estabelecimento, local e acesso criados com sucesso.'
+          message: 'Estabelecimento e acesso criados com sucesso.'
         };
         break;
       }
@@ -1014,6 +1431,8 @@ export function createStore() {
 
         const location = createLocationRecord(next, payload);
         next.locations.push(location);
+        next.energyByLocation ||= {};
+        next.energyByLocation[location.id] = buildDefaultEnergySnapshot();
         next.ui.selectedEstablishmentId = establishment.id;
         next.ui.selectedLocationId = location.id;
         next.ui.selectedMapLocationId = location.id;
@@ -1036,6 +1455,8 @@ export function createStore() {
             next.chargers.push(charger);
           }
         }
+
+        audit(next, { action: 'CREATE', entityType: 'location', entityId: location.id, summary: `Ponto ${location.name} criado`, reason: payload.reason || 'Novo ponto de recarga' });
 
         result = { ok: true, locationId: location.id, message: 'Local cadastrado com sucesso.' };
         break;
@@ -1072,6 +1493,8 @@ export function createStore() {
         next.ui.selectedChargerId = charger.id;
         next.ui.selectedLocationId = charger.locationId;
         next.ui.selectedMapLocationId = charger.locationId;
+
+        audit(next, { action: 'CREATE', entityType: 'charger', entityId: charger.id, summary: `Carregador ${charger.id} cadastrado`, reason: payload.reason || 'Instalacao de equipamento' });
 
         result = { ok: true, chargerId: charger.id, message: 'Carregador cadastrado no local.' };
         break;
@@ -1110,13 +1533,21 @@ export function createStore() {
           toEstablishmentId: targetLocation.establishmentId,
           toLocationId: targetLocation.id,
           changedAt: next.now,
-          reason: payload.reason ?? 'Transferencia administrativa GoodWe'
+          reason: payload.reason ?? 'Transferencia administrativa GoodWe',
+          responsible: payload.responsible ?? permission.account.email
         });
 
         next.ui.selectedEstablishmentId = targetLocation.establishmentId;
         next.ui.selectedLocationId = targetLocation.id;
 
-        result = { ok: true, message: 'Carregador transferido com historico registrado.' };
+        audit(next, { action: 'TRANSFER', entityType: 'charger', entityId: charger.id, summary: `Carregador transferido para ${targetLocation.name}`, reason: payload.reason ?? 'Transferencia administrativa GoodWe', changes: [{ field: 'locationId', before: fromLocationId, after: targetLocation.id }, { field: 'establishmentId', before: fromEstablishmentId, after: targetLocation.establishmentId }] });
+
+        result = {
+          ok: true,
+          establishmentId: targetLocation.establishmentId,
+          locationId: targetLocation.id,
+          message: 'Carregador transferido com historico registrado.'
+        };
         break;
       }
       case 'CREATE_ESTABLISHMENT_ACCOUNT': {
@@ -1151,6 +1582,7 @@ export function createStore() {
           name: payload.name,
           email: payload.email,
           phone: payload.phone ?? establishment.phone,
+          role: payload.role ?? 'Gestor',
           profile: AUTH_PROFILES.ESTABELECIMENTO,
           establishmentId: establishment.id
         });
@@ -1165,6 +1597,8 @@ export function createStore() {
           establishmentId: establishment.id,
           status: payload.status ?? 'Ativo'
         });
+
+        audit(next, { action: 'CREATE', entityType: 'account', entityId: accountId, summary: `Conta ${payload.email} criada`, reason: 'Acesso ao portal Business' });
 
         result = { ok: true, accountId, message: 'Conta de estabelecimento criada e vinculada.' };
         break;
@@ -1183,7 +1617,28 @@ export function createStore() {
         }
 
         account.status = action.payload.status;
+        audit(next, { action: 'UPDATE', entityType: 'account', entityId: account.id, summary: `Conta ${account.email} alterada para ${account.status}`, reason: action.payload.reason || 'Administracao de acesso' });
         result = { ok: true, message: 'Status da conta atualizado.' };
+        break;
+      }
+      case 'RESET_ACCOUNT_PASSWORD': {
+        const permission = ensureGoodweAction(next);
+        if (!permission.ok) {
+          result = permission;
+          break;
+        }
+
+        const account = next.accounts.find((item) => item.id === action.payload.accountId);
+        if (!account || account.profile !== AUTH_PROFILES.ESTABELECIMENTO) {
+          result = { ok: false, message: 'Conta de estabelecimento nao encontrada.' };
+          break;
+        }
+
+        const temporaryPassword = `GoodWe@${String(Date.now()).slice(-4)}`;
+        account.password = temporaryPassword;
+        account.passwordResetAt = next.now;
+        audit(next, { action: 'SECURITY', entityType: 'account', entityId: account.id, summary: `Senha temporaria redefinida para ${account.email}`, reason: 'Solicitacao administrativa' });
+        result = { ok: true, temporaryPassword, message: 'Senha temporaria redefinida.' };
         break;
       }
       case 'RESET_DEMO': {
@@ -1284,6 +1739,36 @@ export function getAccountsByEstablishment(state, establishmentId) {
       account.profile === AUTH_PROFILES.ESTABELECIMENTO &&
       account.establishmentId === establishmentId
   );
+}
+
+export function getClientById(state, clientId) {
+  return state.clients.find((item) => item.id === clientId) ?? null;
+}
+
+export function getEstablishmentsByClient(state, clientId) {
+  return state.establishments.filter((item) => item.clientId === clientId);
+}
+
+export function getContractsByClient(state, clientId) {
+  return state.contracts.filter((item) => item.clientId === clientId);
+}
+
+export function getSupportTicketsByAccount(state, account = getCurrentAccount(state)) {
+  if (!account) return [];
+  if (account.profile === AUTH_PROFILES.GOODWE) return state.supportTickets;
+  if (account.profile === AUTH_PROFILES.ESTABELECIMENTO) {
+    return state.supportTickets.filter((item) => item.establishmentId === account.establishmentId);
+  }
+  return [];
+}
+
+export function getDocumentsByAccount(state, account = getCurrentAccount(state)) {
+  if (!account) return [];
+  if (account.profile === AUTH_PROFILES.GOODWE) return state.documents;
+  if (account.profile === AUTH_PROFILES.ESTABELECIMENTO) {
+    return state.documents.filter((item) => item.establishmentId === account.establishmentId);
+  }
+  return [];
 }
 
 export function getAccessibleEstablishments(state, account = getCurrentAccount(state)) {

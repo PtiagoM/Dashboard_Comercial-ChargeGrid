@@ -9,9 +9,17 @@ const menu = [
 
 export function renderAdminSimulatorPage(state) {
   const user = getCurrentUser(state);
-  const metrics = establishmentMetrics(state, 'est-fiap');
+  const establishmentId = state.ui.simulatorEstablishmentId ?? state.establishments[0]?.id;
+  const availableLocations = state.locations.filter((item) => item.establishmentId === establishmentId);
+  const locationId = availableLocations.some((item) => item.id === state.ui.simulatorLocationId)
+    ? state.ui.simulatorLocationId
+    : availableLocations[0]?.id;
+  const metrics = establishmentMetrics(state, establishmentId);
+  const location = state.locations.find((item) => item.id === locationId);
+  const energy = state.energyByLocation?.[locationId] ?? metrics.energy;
+  const scopedChargers = metrics.chargers.filter((charger) => charger.locationId === locationId);
 
-  const activeSessions = metrics.activeSessions.map((session) => [
+  const activeSessions = metrics.activeSessions.filter((session) => session.locationId === locationId).map((session) => [
     session.id,
     session.driverName,
     session.chargerId,
@@ -20,7 +28,7 @@ export function renderAdminSimulatorPage(state) {
   ]);
 
   const waitingQueue = metrics.queue
-    .filter((entry) => entry.status === 'waiting')
+    .filter((entry) => entry.status === 'waiting' && entry.locationId === locationId)
     .map((entry) => [entry.id, entry.driverName, entry.chargerPreference, entry.status]);
 
   return {
@@ -34,12 +42,18 @@ export function renderAdminSimulatorPage(state) {
       userName: user?.name ?? 'Equipe Demo',
       content: `
         <section class="surface panel" data-testid="admin-simulator-panel">
-          ${sectionHeader({ title: 'Controles rapidos da demo', subtitle: 'Iniciar/encerrar sessao, alterar energia, fila, pagamento e estado critico.' })}
+          ${sectionHeader({ title: 'Controles rapidos da demo', subtitle: 'Todas as simulacoes alteram a mesma fonte usada pelos tres perfis.' })}
+          <form class="inline-form simulator-scope" data-form="simulator-scope">
+            <label>Estabelecimento<select name="establishmentId">${state.establishments.map((item) => `<option value="${item.id}" ${item.id === establishmentId ? 'selected' : ''}>${item.name}</option>`).join('')}</select></label>
+            <label>Ponto<select name="locationId">${availableLocations.map((item) => `<option value="${item.id}" ${item.id === locationId ? 'selected' : ''}>${item.name}</option>`).join('')}</select></label>
+            <button type="submit">Aplicar escopo</button>
+          </form>
+          <p class="sim-note">Escopo atual: ${metrics.establishment.name} · ${location?.name ?? 'Sem ponto cadastrado'}</p>
           <div class="sim-controls-grid">
             <form data-form="admin-start-session" class="sim-form">
               <h3>Iniciar sessao</h3>
               <label>Carregador
-                <select name="chargerId">${metrics.chargers
+                <select name="chargerId">${scopedChargers
                   .map((charger) => `<option value="${charger.id}">${charger.id} (${charger.status})</option>`)
                   .join('')}</select>
               </label>
@@ -60,7 +74,7 @@ export function renderAdminSimulatorPage(state) {
             <form data-form="admin-set-status" class="sim-form">
               <h3>Status do carregador</h3>
               <label>Carregador
-                <select name="chargerId">${metrics.chargers
+                <select name="chargerId">${scopedChargers
                   .map((charger) => `<option value="${charger.id}">${charger.id}</option>`)
                   .join('')}</select>
               </label>
@@ -80,17 +94,19 @@ export function renderAdminSimulatorPage(state) {
             </form>
             <form data-form="admin-energy" class="sim-form">
               <h3>Ajuste energetico</h3>
-              <label>Demanda base (kW)<input name="baseLoadKw" type="number" value="${metrics.energy.baseLoadKw}" /></label>
-              <label>Geracao solar (kW)<input name="solarKw" type="number" value="${metrics.energy.solarKw}" /></label>
-              <label>SOC bateria (%)<input name="batterySocPercent" type="number" value="${metrics.energy.batterySocPercent}" /></label>
+              <input type="hidden" name="establishmentId" value="${establishmentId}" /><input type="hidden" name="locationId" value="${locationId}" />
+              <label>Demanda base (kW)<input name="baseLoadKw" type="number" value="${energy.baseLoadKw}" /></label>
+              <label>Geracao solar (kW)<input name="solarKw" type="number" value="${energy.solarKw}" /></label>
+              <label>SOC bateria (%)<input name="batterySocPercent" type="number" value="${energy.batterySocPercent}" /></label>
               <button type="submit">Atualizar energia</button>
             </form>
             <form data-form="admin-queue" class="sim-form">
               <h3>Fila e pagamento</h3>
+              <input type="hidden" name="establishmentId" value="${establishmentId}" /><input type="hidden" name="locationId" value="${locationId}" />
               <label>Nome motorista<input name="driverName" value="Segundo Motorista" /></label>
               <label>Veiculo<input name="vehicle" value="Sedan EV" /></label>
               <label>Preferencia de carregador
-                <select name="chargerPreference">${metrics.chargers
+                <select name="chargerPreference">${scopedChargers
                   .map((charger) => `<option value="${charger.id}">${charger.id}</option>`)
                   .join('')}</select>
               </label>
@@ -100,8 +116,9 @@ export function renderAdminSimulatorPage(state) {
                 <button type="button" data-action="set-payment-status" data-status="Recusado">Pagamentos: Recusado</button>
               </div>
               <div class="sim-inline-buttons">
-                <button type="button" data-action="simulate-peak">Gerar pico</button>
-                <button type="button" data-action="simulate-critical">Gerar critico</button>
+                <button type="button" data-action="simulate-peak" data-establishment-id="${establishmentId}" data-location-id="${locationId}">Gerar pico</button>
+                <button type="button" data-action="simulate-critical" data-establishment-id="${establishmentId}" data-location-id="${locationId}">Gerar critico</button>
+                <button type="button" data-action="simulate-favorable" data-establishment-id="${establishmentId}" data-location-id="${locationId}">Favoravel</button>
               </div>
             </form>
           </div>

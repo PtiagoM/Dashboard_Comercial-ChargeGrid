@@ -16,9 +16,75 @@ import {
   getEstablishmentById
 } from './state/store.js';
 import { establishmentMetrics } from './state/metrics.js';
+import {
+  Activity,
+  BadgeDollarSign,
+  BatteryCharging,
+  BrainCircuit,
+  Building2,
+  ChartNoAxesCombined,
+  ClipboardCheck,
+  Clock3,
+  createIcons,
+  FileChartColumn,
+  FileSignature,
+  FolderOpen,
+  Gauge,
+  History,
+  Landmark,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  MapPinned,
+  NotebookTabs,
+  PlugZap,
+  RadioTower,
+  ReceiptText,
+  ScrollText,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+  UsersRound,
+  WalletCards,
+  Zap
+} from 'lucide';
 
 const app = document.querySelector('#app');
 const store = createStore();
+
+const sidebarIcons = {
+  Activity,
+  BadgeDollarSign,
+  BatteryCharging,
+  BrainCircuit,
+  Building2,
+  ChartNoAxesCombined,
+  ClipboardCheck,
+  Clock3,
+  FileChartColumn,
+  FileSignature,
+  FolderOpen,
+  Gauge,
+  History,
+  Landmark,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  MapPinned,
+  NotebookTabs,
+  PlugZap,
+  RadioTower,
+  ReceiptText,
+  ScrollText,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  TrendingUp,
+  UsersRound,
+  WalletCards,
+  Zap
+};
 
 function parseQuery(queryString) {
   const query = {};
@@ -205,6 +271,7 @@ function render() {
   }
 
   app.innerHTML = wrapWithFlash(`${output.html}${renderAssistantDrawer(state)}`, state);
+  createIcons({ icons: sidebarIcons, attrs: { 'aria-hidden': 'true' } });
   initGoogleWorldMap(state, (locationId) => {
     store.dispatch({ type: 'SET_UI', payload: { selectedMapLocationId: locationId } });
   });
@@ -250,6 +317,30 @@ app.addEventListener('click', (event) => {
     return;
   }
 
+  if (action === 'toggle-enterprise-form') {
+    const details = document.getElementById(target.dataset.target);
+    if (details) details.open = !details.open;
+    return;
+  }
+
+  if (action === 'toggle-installation-step') {
+    const result = store.dispatch({
+      type: 'TOGGLE_INSTALLATION_STEP',
+      payload: {
+        installationId: target.dataset.installationId,
+        stepId: target.dataset.stepId,
+        reason: 'Atualizacao do checklist de implantacao'
+      }
+    });
+    setFlash(result.message, result.ok ? 'good' : 'danger');
+    return;
+  }
+
+  if (action === 'mark-notification-read') {
+    store.dispatch({ type: 'MARK_NOTIFICATION_READ', payload: { notificationId: target.dataset.notificationId } });
+    return;
+  }
+
   if (action === 'tick') {
     store.dispatch({ type: 'TICK' });
     setFlash('Dados simulados atualizados.', 'good');
@@ -268,6 +359,18 @@ app.addEventListener('click', (event) => {
 
   if (action === 'select-session') {
     store.dispatch({ type: 'SET_UI', payload: { selectedSessionId: target.dataset.sessionId } });
+    return;
+  }
+
+  if (action === 'toggle-account-status') {
+    const result = store.dispatch({ type: 'UPDATE_ACCOUNT_STATUS', payload: { accountId: target.dataset.accountId, status: target.dataset.status } });
+    setFlash(result.message, result.ok ? 'good' : 'danger');
+    return;
+  }
+
+  if (action === 'reset-account-password') {
+    const result = store.dispatch({ type: 'RESET_ACCOUNT_PASSWORD', payload: { accountId: target.dataset.accountId } });
+    setFlash(result.ok ? `Nova senha temporaria: ${result.temporaryPassword}` : result.message, result.ok ? 'warn' : 'danger');
     return;
   }
 
@@ -317,25 +420,25 @@ app.addEventListener('click', (event) => {
   }
 
   if (action === 'simulate-peak') {
-    store.dispatch({ type: 'SIMULATE_PEAK', payload: { establishmentId: 'est-fiap' } });
-    setFlash('Cenario de pico aplicado para o Shopping FIAP.', 'warn');
+    store.dispatch({ type: 'SIMULATE_PEAK', payload: { establishmentId: target.dataset.establishmentId ?? 'est-fiap', locationId: target.dataset.locationId } });
+    setFlash('Cenario de pico aplicado ao ponto selecionado.', 'warn');
     return;
   }
 
   if (action === 'simulate-critical') {
-    store.dispatch({ type: 'SIMULATE_CRITICAL', payload: { establishmentId: 'est-fiap' } });
-    setFlash('Cenario critico aplicado para o Shopping FIAP.', 'danger');
+    store.dispatch({ type: 'SIMULATE_CRITICAL', payload: { establishmentId: target.dataset.establishmentId ?? 'est-fiap', locationId: target.dataset.locationId } });
+    setFlash('Cenario critico aplicado ao ponto selecionado.', 'danger');
     return;
   }
 
   if (action === 'simulate-favorable') {
-    store.dispatch({ type: 'SIMULATE_FAVORABLE', payload: { establishmentId: 'est-fiap' } });
+    store.dispatch({ type: 'SIMULATE_FAVORABLE', payload: { establishmentId: target.dataset.establishmentId ?? 'est-fiap', locationId: target.dataset.locationId } });
     setFlash('Cenario favoravel aplicado para liberar sessoes em espera.', 'good');
     return;
   }
 
   if (action === 'simulate-alert') {
-    store.dispatch({ type: 'SIMULATE_ALERT', payload: { establishmentId: 'est-fiap' } });
+    store.dispatch({ type: 'SIMULATE_ALERT', payload: { establishmentId: target.dataset.establishmentId ?? 'est-fiap', locationId: target.dataset.locationId } });
     setFlash('Cenario de alerta aplicado com limitacao preventiva.', 'warn');
   }
 });
@@ -365,6 +468,67 @@ app.addEventListener('submit', async (event) => {
     return;
   }
 
+  if (formType === 'enterprise-search') {
+    store.dispatch({ type: 'SET_UI', payload: { enterpriseSearch: payload.enterpriseSearch } });
+    return;
+  }
+
+  if (formType === 'create-client') {
+    const result = store.dispatch({ type: 'CREATE_CLIENT', payload });
+    if (!result.ok) {
+      setFlash(result.message, 'danger');
+      return;
+    }
+    setFlash(result.message, 'good');
+    window.location.hash = `#/mvp/client?client=${result.clientId}`;
+    return;
+  }
+
+  if (formType === 'update-client') {
+    const result = store.dispatch({ type: 'UPDATE_CLIENT', payload });
+    setFlash(result.message, result.ok ? 'good' : 'danger');
+    return;
+  }
+
+  if (formType === 'create-contract') {
+    const result = store.dispatch({ type: 'CREATE_CONTRACT', payload });
+    if (!result.ok) {
+      setFlash(result.message, 'danger');
+      return;
+    }
+    setFlash(result.message, 'good');
+    window.location.hash = `#/mvp/contract?contract=${result.contractId}`;
+    return;
+  }
+
+  if (formType === 'create-installation') {
+    const result = store.dispatch({ type: 'CREATE_INSTALLATION', payload });
+    if (!result.ok) {
+      setFlash(result.message, 'danger');
+      return;
+    }
+    setFlash(result.message, 'good');
+    window.location.hash = `#/mvp/installation?installation=${result.installationId}`;
+    return;
+  }
+
+  if (formType === 'create-support-ticket') {
+    const result = store.dispatch({ type: 'CREATE_SUPPORT_TICKET', payload });
+    if (!result.ok) {
+      setFlash(result.message, 'danger');
+      return;
+    }
+    setFlash(result.message, 'good');
+    window.location.hash = `#/mvp/ticket?ticket=${result.ticketId}`;
+    return;
+  }
+
+  if (formType === 'update-support-ticket') {
+    const result = store.dispatch({ type: 'UPDATE_SUPPORT_TICKET', payload });
+    setFlash(result.message, result.ok ? 'good' : 'danger');
+    return;
+  }
+
   if (formType === 'business-session-filter') {
     store.dispatch({ type: 'SET_UI', payload: { selectedSessionFilter: payload.sessionFilter } });
     return;
@@ -378,6 +542,28 @@ app.addEventListener('submit', async (event) => {
         monitorStatusFilter: payload.monitorStatusFilter
       }
     });
+    return;
+  }
+
+  if (formType === 'network-location-filters') {
+    store.dispatch({
+      type: 'SET_UI',
+      payload: {
+        networkEstablishmentFilter: payload.establishmentId,
+        networkLocationStatusFilter: payload.status
+      }
+    });
+    return;
+  }
+
+  if (formType === 'simulator-scope') {
+    const state = store.getState();
+    const locationId = state.locations.some(
+      (location) => location.id === payload.locationId && location.establishmentId === payload.establishmentId
+    )
+      ? payload.locationId
+      : state.locations.find((location) => location.establishmentId === payload.establishmentId)?.id;
+    store.dispatch({ type: 'SET_UI', payload: { simulatorEstablishmentId: payload.establishmentId, simulatorLocationId: locationId } });
     return;
   }
 
@@ -420,6 +606,7 @@ app.addEventListener('submit', async (event) => {
     const result = store.dispatch({
       type: 'CREATE_ESTABLISHMENT',
       payload: {
+        clientId: payload.clientId,
         name: payload.name,
         corporateName: payload.corporateName,
         cnpj: payload.cnpj,
@@ -441,6 +628,11 @@ app.addEventListener('submit', async (event) => {
         pricePerKwh: Number(payload.pricePerKwh),
         status: payload.status,
         notes: payload.notes,
+        folderImage: payload.folderImage,
+        clientType: payload.clientType,
+        networkEntryDate: payload.networkEntryDate,
+        internalInformation: payload.internalInformation,
+        reason: payload.reason,
         accountName: payload.accountName,
         accountEmail: payload.accountEmail,
         accountPassword: payload.accountPassword,
@@ -453,7 +645,7 @@ app.addEventListener('submit', async (event) => {
       return;
     }
 
-    setFlash('Estabelecimento, local e acesso criados pela GoodWe.', 'good');
+    setFlash('Estabelecimento e acesso criados pela GoodWe.', 'good');
     window.location.hash = `#/mvp/establishment?est=${result.establishmentId}`;
     return;
   }
@@ -491,6 +683,11 @@ app.addEventListener('submit', async (event) => {
         geocodingPrecision: coordinates.geocodingPrecision,
         formattedAddress: coordinates.formattedAddress,
         description: payload.description,
+        coverImage: payload.coverImage,
+        galleryImage1: payload.galleryImage1,
+        galleryImage2: payload.galleryImage2,
+        operatingHours: payload.operatingHours,
+        operationalNotes: payload.operationalNotes,
         initialChargers: Number(payload.initialChargers),
         status: payload.status
       }
@@ -519,7 +716,17 @@ app.addEventListener('submit', async (event) => {
         powerKw: Number(payload.powerKw),
         installationDate: payload.installationDate,
         status: payload.status,
-        technicalNotes: payload.technicalNotes
+        technicalNotes: payload.technicalNotes,
+        ports: payload.ports,
+        connectionType: payload.connectionType,
+        firmware: payload.firmware,
+        image: payload.image,
+        assetTag: payload.assetTag,
+        warrantyEndDate: payload.warrantyEndDate,
+        maintenancePlan: payload.maintenancePlan,
+        nextMaintenanceDate: payload.nextMaintenanceDate,
+        commissioningStatus: payload.commissioningStatus,
+        reason: payload.reason
       }
     });
 
@@ -546,7 +753,17 @@ app.addEventListener('submit', async (event) => {
         powerKw: Number(payload.powerKw),
         installationDate: payload.installationDate,
         status: payload.status,
-        technicalNotes: payload.technicalNotes
+        technicalNotes: payload.technicalNotes,
+        ports: payload.ports,
+        connectionType: payload.connectionType,
+        firmware: payload.firmware,
+        image: payload.image,
+        assetTag: payload.assetTag,
+        warrantyEndDate: payload.warrantyEndDate,
+        maintenancePlan: payload.maintenancePlan,
+        nextMaintenanceDate: payload.nextMaintenanceDate,
+        commissioningStatus: payload.commissioningStatus,
+        reason: payload.reason
       }
     });
 
@@ -566,11 +783,15 @@ app.addEventListener('submit', async (event) => {
       payload: {
         chargerId: payload.chargerId,
         toLocationId: payload.toLocationId,
-        reason: payload.reason
+        reason: payload.reason,
+        responsible: payload.responsible
       }
     });
 
     setFlash(result.message, result.ok ? 'good' : 'danger');
+    if (result.ok) {
+      window.location.hash = `#/mvp/location?est=${result.establishmentId}&loc=${result.locationId}`;
+    }
     return;
   }
 
@@ -583,6 +804,7 @@ app.addEventListener('submit', async (event) => {
         email: payload.email,
         password: payload.password,
         phone: payload.phone,
+        role: payload.role,
         status: payload.status
       }
     });
@@ -707,7 +929,8 @@ app.addEventListener('submit', async (event) => {
     store.dispatch({
       type: 'UPDATE_ENERGY',
       payload: {
-        establishmentId: 'est-fiap',
+        establishmentId: payload.establishmentId,
+        locationId: payload.locationId,
         patch: {
           baseLoadKw: Number(payload.baseLoadKw),
           solarKw: Number(payload.solarKw),
@@ -723,8 +946,8 @@ app.addEventListener('submit', async (event) => {
     store.dispatch({
       type: 'JOIN_QUEUE',
       payload: {
-        establishmentId: 'est-fiap',
-        locationId: 'loc-fiap-aclimacao',
+        establishmentId: payload.establishmentId,
+        locationId: payload.locationId,
         driverId: `guest-${Date.now()}`,
         driverName: payload.driverName,
         vehicle: payload.vehicle,

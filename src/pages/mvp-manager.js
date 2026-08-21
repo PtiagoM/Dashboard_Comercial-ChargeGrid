@@ -1,5 +1,5 @@
 ﻿import { assets } from '../constants/assets.js';
-import { buildDemandForecast, establishmentMetrics, goodweMetrics } from '../state/metrics.js';
+import { buildDemandForecast, establishmentMetrics, goodweMetrics, locationMetrics } from '../state/metrics.js';
 import {
   AUTH_PROFILES,
   getAccountsByEstablishment,
@@ -23,56 +23,73 @@ import {
 } from '../ui/components.js';
 import { formatDateTime, formatMoney, formatNumber } from '../ui/format.js';
 import { renderDesktopShell } from '../ui/layouts.js';
+import {
+  auditPage,
+  clientDetailPage,
+  clientsPage,
+  contractDetailPage,
+  contractsPage,
+  decisionCenter,
+  documentsPage,
+  enterpriseSettingsPage,
+  expansionPage,
+  financePage,
+  installationDetailPage,
+  installationsPage,
+  newClientPage,
+  operationsPage,
+  supportPage,
+  ticketDetailPage
+} from './enterprise.js';
 
 const goodweMenu = [
-  { path: 'overview', href: '#/mvp/overview', label: 'Visao Geral', icon: assets.icons.analysis },
-  {
-    path: 'establishments',
-    href: '#/mvp/establishments',
-    label: 'Estabelecimentos',
-    icon: assets.icons.services
-  },
-  { path: 'chargers', href: '#/mvp/chargers', label: 'Carregadores', icon: assets.icons.devices },
-  { path: 'sessions', href: '#/mvp/sessions', label: 'Sessoes', icon: assets.icons.reports },
-  { path: 'energy', href: '#/mvp/energy', label: 'Demanda e Energia', icon: assets.icons.solarInfo },
-  {
-    path: 'pricing',
-    href: '#/mvp/pricing',
-    label: 'Tarifacao e Pagamentos',
-    icon: assets.icons.reports
-  },
-  { path: 'ai', href: '#/mvp/ai', label: 'Inteligencia Artificial', icon: assets.icons.analysis },
-  { path: 'reports', href: '#/mvp/reports', label: 'Relatorios', icon: assets.icons.reports },
-  { path: 'driver', href: '#/drive/home', label: 'Interface do Motorista', icon: assets.icons.services }
+  { path: 'overview', href: '#/mvp/overview', label: 'Visao Geral', iconName: 'layout-dashboard' },
+  { path: 'clients', href: '#/mvp/clients', label: 'Clientes', iconName: 'users-round', activeFor: ['client', 'new-client'] },
+  { path: 'establishments', href: '#/mvp/establishments', label: 'Estabelecimentos', iconName: 'building-2', activeFor: ['establishment', 'new-establishment'] },
+  { path: 'locations', href: '#/mvp/locations', label: 'Pontos de Recarga', iconName: 'map-pinned', activeFor: ['location', 'new-location'] },
+  { path: 'chargers', href: '#/mvp/chargers', label: 'Carregadores', iconName: 'battery-charging', activeFor: ['charger'] },
+  { path: 'installations', href: '#/mvp/installations', label: 'Implantacoes', iconName: 'clipboard-check', activeFor: ['installation'] },
+  { path: 'contracts', href: '#/mvp/contracts', label: 'Contratos', iconName: 'file-signature', activeFor: ['contract'] },
+  { path: 'finance', href: '#/mvp/finance', label: 'Financeiro', iconName: 'wallet-cards' },
+  { path: 'operations', href: '#/mvp/operations', label: 'Operacao', iconName: 'activity' },
+  { path: 'sessions', href: '#/mvp/sessions', label: 'Sessoes', iconName: 'history' },
+  { path: 'energy', href: '#/mvp/energy', label: 'Demanda e Energia', iconName: 'zap' },
+  { path: 'pricing', href: '#/mvp/pricing', label: 'Tarifacao e Pagamentos', iconName: 'badge-dollar-sign' },
+  { path: 'ai', href: '#/mvp/ai', label: 'Inteligencia Artificial', iconName: 'brain-circuit' },
+  { path: 'reports', href: '#/mvp/reports', label: 'Relatorios', iconName: 'file-chart-column' },
+  { path: 'expansion', href: '#/mvp/expansion', label: 'Expansao', iconName: 'trending-up' },
+  { path: 'audit', href: '#/mvp/audit', label: 'Auditoria', iconName: 'shield-check' }
 ];
 
 const establishmentMenu = [
-  { path: 'overview', href: '#/mvp/overview', label: 'Visao Geral', icon: assets.icons.analysis },
-  { path: 'locations', href: '#/mvp/locations', label: 'Meus Locais', icon: assets.icons.plants },
-  { path: 'chargers', href: '#/mvp/chargers', label: 'Carregadores', icon: assets.icons.devices },
-  { path: 'sessions', href: '#/mvp/sessions', label: 'Sessoes', icon: assets.icons.reports },
-  { path: 'energy', href: '#/mvp/energy', label: 'Demanda e Energia', icon: assets.icons.solarInfo },
-  {
-    path: 'pricing',
-    href: '#/mvp/pricing',
-    label: 'Tarifacao e Pagamentos',
-    icon: assets.icons.reports
-  },
-  { path: 'ai', href: '#/mvp/ai', label: 'Inteligencia Artificial', icon: assets.icons.analysis },
-  { path: 'reports', href: '#/mvp/reports', label: 'Relatorios', icon: assets.icons.reports },
-  { path: 'driver', href: '#/drive/home', label: 'Interface do Motorista', icon: assets.icons.services }
+  { path: 'overview', href: '#/mvp/overview', label: 'Visao Geral', iconName: 'gauge' },
+  { path: 'locations', href: '#/mvp/locations', label: 'Meus Pontos', iconName: 'map-pin', activeFor: ['location'] },
+  { path: 'chargers', href: '#/mvp/chargers', label: 'Carregadores', iconName: 'plug-zap', activeFor: ['charger'] },
+  { path: 'operations', href: '#/mvp/operations', label: 'Operacao', iconName: 'radio-tower' },
+  { path: 'sessions', href: '#/mvp/sessions', label: 'Sessoes', iconName: 'clock-3' },
+  { path: 'energy', href: '#/mvp/energy', label: 'Demanda e Energia', iconName: 'chart-no-axes-combined' },
+  { path: 'pricing', href: '#/mvp/pricing', label: 'Tarifacao e Pagamentos', iconName: 'receipt-text' },
+  { path: 'finance', href: '#/mvp/finance', label: 'Financeiro', iconName: 'landmark' },
+  { path: 'contract', href: '#/mvp/contract', label: 'Contrato', iconName: 'scroll-text' },
+  { path: 'documents', href: '#/mvp/documents', label: 'Documentos', iconName: 'folder-open' },
+  { path: 'ai', href: '#/mvp/ai', label: 'Inteligencia Artificial', iconName: 'sparkles' },
+  { path: 'reports', href: '#/mvp/reports', label: 'Relatorios', iconName: 'notebook-tabs' }
 ];
 
 function locationCard(summary, establishmentId, monitorOnly = false) {
+  const energy = summary.energy ?? { state: 'Sem dados', marginPercent: 0 };
   return `
-    <article class="intel-card" data-testid="location-card-${summary.location.id}">
-      <h3>${summary.location.name}</h3>
-      <p>${summary.location.city}/${summary.location.state} · ${summary.location.address}, ${summary.location.number}</p>
-      <p>${summary.total} carregadores · ${summary.available} disponiveis · ${summary.inUse} em uso · ${summary.offline} offline</p>
-      <p>${summary.sessionsNow} sessoes acontecendo · ${summary.waiting} em fila</p>
-      <a class="ghost-button" href="#/mvp/location?est=${establishmentId}&loc=${summary.location.id}">${
-        monitorOnly ? 'Abrir monitoramento' : 'Abrir local'
-      }</a>
+    <article class="network-location-card" data-testid="location-card-${summary.location.id}">
+      <img class="network-card-cover" src="${summary.location.coverImage || assets.plant}" alt="${summary.location.name}" />
+      <div class="network-card-body">
+        <div class="network-card-title"><div><h3>${summary.location.name}</h3><p>${summary.location.city}/${summary.location.state}</p></div>${badge(summary.location.status === 'Ativo' ? 'available' : 'offline')}</div>
+        <p class="network-card-address">${summary.location.address}, ${summary.location.number}</p>
+        <div class="network-card-stats">
+          <span><strong>${summary.total}</strong> carregadores</span><span><strong>${summary.available}</strong> disponiveis</span><span><strong>${summary.inUse}</strong> em uso</span><span><strong>${summary.offline}</strong> offline</span>
+        </div>
+        <div class="network-card-meta"><span>Energia ${energy.state}</span><span>Health ${summary.healthScore ?? 100}/100</span><span>${summary.sessionsNow} sessoes</span></div>
+        <a class="ghost-button" href="#/mvp/location?est=${establishmentId}&loc=${summary.location.id}">${monitorOnly ? 'Abrir monitoramento' : 'Abrir ponto'}</a>
+      </div>
     </article>`;
 }
 
@@ -93,9 +110,10 @@ function establishmentFolderCard(state, establishment) {
       </div>
       <div class="folder-body">
         <h3>${establishment.name}</h3>
-        <p>${metrics.locations.length} locais · ${metrics.chargers.length} carregadores</p>
-        <p>${metrics.activeSessions.length} sessoes ativas · ${waiting} em fila</p>
-        <p>${statusLabel}</p>
+        <p>${establishment.city}/${establishment.state} · ${establishment.clientType ?? 'Cliente comercial'}</p>
+        <div class="network-card-stats"><span><strong>${metrics.locations.length}</strong> pontos</span><span><strong>${metrics.chargers.length}</strong> carregadores</span><span><strong>${metrics.inUse}</strong> em uso</span><span><strong>${metrics.available}</strong> disponiveis</span></div>
+        <p>${statusLabel} · ${waiting} em fila</p>
+        <p>Conta: ${getAccountsByEstablishment(state, establishment.id)[0]?.email ?? 'Nao criada'}</p>
         <a class="ghost-button" href="#/mvp/establishment?est=${establishment.id}">Abrir pasta</a>
       </div>
     </article>`;
@@ -348,7 +366,7 @@ function goodweOverview(state) {
         offline: offlineTotal,
         building: buildingTotal
       })}
-      <div class="kpi-grid four-cols">
+      <div class="kpi-grid four-cols" data-testid="mvp-overview-kpis">
         ${kpiCard({ testId: 'mvp-kpi-available', label: 'Disponiveis', value: network.totals.available, help: 'prontos para vender kWh', accent: 'good' })}
         ${kpiCard({ testId: 'mvp-kpi-inuse', label: 'Em uso', value: network.totals.charging, help: 'receita em tempo real', accent: 'danger' })}
         ${kpiCard({ testId: 'mvp-kpi-active-sessions', label: 'Sessoes acontecendo', value: network.totals.activeSessions, help: 'agora' })}
@@ -1068,6 +1086,10 @@ function energySection(context) {
         columns: ['Posicao', 'Usuario', 'Local', 'Carregador provavel', 'Status', 'Observacao'],
         rows: queueRows
       })}
+    </section>
+    <section class="surface panel sems-list-page">
+      ${sectionHeader({ title: 'Condicao por ponto', subtitle: 'Cada local possui demanda, limite e margem independentes.' })}
+      <div class="intel-grid">${metrics.locationSummaries.map((summary) => `<article class="intel-card"><div class="network-card-title"><h3>${summary.location.name}</h3>${badge(summary.energy?.state ?? 'offline')}</div><p>Demanda ${formatNumber(summary.energy?.demandKw ?? 0)} kW de ${formatNumber(summary.energy?.contractLimitKw ?? 0)} kW</p><p>Solar ${formatNumber(summary.energy?.solarKw ?? 0)} kW · Bateria ${formatNumber(summary.energy?.batterySocPercent ?? 0)}%</p><p>Margem ${formatNumber(summary.energy?.marginPercent ?? 0)}% · ${summary.inUse} em uso</p><a class="ghost-button" href="#/mvp/location?est=${metrics.establishment.id}&loc=${summary.location.id}">Abrir ponto</a></article>`).join('')}</div>
     </section>`;
 }
 
@@ -1225,8 +1247,15 @@ export function renderGoodweAiAgent(state, context, { drawer = false } = {}) {
 }
 
 function aiSection(state, context) {
+  const priorities = context.estMetrics.locationSummaries
+    .slice()
+    .sort((a, b) => (a.energy?.marginPercent ?? 100) - (b.energy?.marginPercent ?? 100));
   return `
     ${renderGoodweAiAgent(state, context)}
+    <section class="surface panel sems-list-page">
+      ${sectionHeader({ title: 'Inteligencia por ponto', subtitle: 'Health score, anomalias e previsao no escopo fisico correto.' })}
+      <div class="intel-grid">${priorities.map((summary) => { const forecastDemand = Math.round((summary.energy?.demandKw ?? 0) * (summary.waiting ? 1.18 : 1.08)); const risk = forecastDemand >= (summary.energy?.contractLimitKw ?? Infinity) * 0.9 ? 'Alto' : forecastDemand >= (summary.energy?.contractLimitKw ?? Infinity) * 0.75 ? 'Medio' : 'Baixo'; return `<article class="intel-card"><div class="network-card-title"><h3>${summary.location.name}</h3><strong>${summary.healthScore}/100</strong></div><p>Demanda prevista em 30 min: ${forecastDemand} kW</p><p>Risco de saturacao: ${risk} · ${summary.waiting} em fila</p><p>${summary.offline ? `${summary.offline} equipamento(s) offline. Verificar comunicacao e manutencao.` : 'Sem anomalia critica nos equipamentos.'}</p><a class="ghost-button" href="#/mvp/location?est=${summary.establishment?.id ?? context.establishment.id}&loc=${summary.location.id}">Investigar</a></article>`; }).join('')}</div>
+    </section>
     <section class="surface panel" data-testid="mvp-architecture-panel">
       ${sectionHeader({ title: 'Arquitetura funcional', subtitle: 'GoodWe administra. Estabelecimento monitora dados vinculados.' })}
       <div class="architecture-flow">
@@ -1336,18 +1365,191 @@ function defaultSection(context) {
     </section>`;
 }
 
+function networkOverviewPage(state) {
+  const network = goodweMetrics(state);
+  const waiting = state.queues.filter((item) => item.status === 'waiting').length;
+  const alerts = network.totals.offline + state.locations.filter((location) => (state.energyByLocation?.[location.id]?.state ?? '') === 'Critico').length;
+  const priority = state.locations
+    .map((location) => locationMetrics(state, location.id))
+    .filter(Boolean)
+    .sort((a, b) => (a.energy?.marginPercent ?? 100) - (b.energy?.marginPercent ?? 100))[0];
+
+  return `
+    <section class="sems-dashboard-map" data-testid="mvp-overview-panel">
+      ${worldChargerMap(state, network)}
+      <div class="sems-dashboard-title"><h2>Visao geral da rede</h2><p>Cada marcador representa um ponto fisico de recarga.</p></div>
+    </section>
+    <section class="surface panel sems-panel">
+      ${sectionHeader({ title: 'Resumo executivo', subtitle: 'Os numeros essenciais da operacao comercial GoodWe.' })}
+      <div class="kpi-grid four-cols">
+        ${kpiCard({ label: 'Estabelecimentos', value: state.establishments.length, help: 'clientes GoodWe' })}
+        ${kpiCard({ label: 'Pontos de recarga', value: state.locations.length, help: 'locais fisicos' })}
+        ${kpiCard({ label: 'Carregadores', value: network.totals.totalChargers, help: 'equipamentos vinculados' })}
+        ${kpiCard({ testId: 'mvp-kpi-available', label: 'Disponiveis', value: network.totals.available, help: 'prontos para uso', accent: 'good' })}
+        ${kpiCard({ testId: 'mvp-kpi-inuse', label: 'Em uso', value: network.totals.charging, help: 'carregadores ocupados', accent: 'danger' })}
+        ${kpiCard({ testId: 'mvp-kpi-active-sessions', label: 'Sessoes acontecendo', value: network.totals.activeSessions, help: 'agora' })}
+        ${kpiCard({ label: 'Offline', value: network.totals.offline, help: 'requerem atencao', accent: network.totals.offline ? 'warn' : 'good' })}
+        ${kpiCard({ label: 'Energia entregue', value: `${formatNumber(network.totals.delivered)} kWh`, help: 'rede consolidada' })}
+        ${kpiCard({ label: 'Receita movimentada', value: formatMoney(network.totals.movedRevenue), help: 'sessoes e pagamentos' })}
+        ${kpiCard({ testId: 'mvp-kpi-demand-state', label: 'Alarmes', value: alerts, help: 'energia e equipamentos', accent: alerts ? 'warn' : 'good' })}
+      </div>
+    </section>
+    ${decisionCenter(state)}`;
+}
+
+function establishmentCatalogPage(state) {
+  return `
+    <section class="surface panel sems-list-page" data-testid="goodwe-establishments-overview">
+      ${sectionHeader({ title: 'Estabelecimentos', subtitle: 'Clientes administrados pela GoodWe e sua estrutura vinculada.', action: '<a class="sems-primary-action" href="#/mvp/new-establishment">Cadastrar novo estabelecimento</a>' })}
+      <div class="establishment-folder-grid">${state.establishments.map((item) => establishmentFolderCard(state, item)).join('') || '<p>Nenhum estabelecimento cadastrado.</p>'}</div>
+    </section>`;
+}
+
+function newEstablishmentPage(state, route) {
+  const selectedClientId = route?.query?.client ?? state.clients[0]?.id ?? '';
+  return `
+    <section class="surface panel entity-form-page" data-testid="goodwe-create-establishment-panel">
+      ${sectionHeader({ title: 'Cadastrar novo estabelecimento', subtitle: 'Crie o cliente e a conta que sera entregue ao gestor.' })}
+      <form class="entity-form" data-form="create-establishment">
+        <fieldset><legend>1. Dados empresariais</legend><div class="form-section-grid">
+          <label>Cliente comercial<select name="clientId" required>${state.clients.map((item) => `<option value="${item.id}" ${item.id === selectedClientId ? 'selected' : ''}>${item.name}</option>`).join('')}</select></label><label>Nome comercial<input name="name" required /></label><label>Razao social<input name="corporateName" required /></label><label>CNPJ<input name="cnpj" required /></label><label>Telefone<input name="phone" required /></label><label>Email<input name="email" type="email" required /></label><label>Responsavel<input name="responsible" required /></label><label>Status<select name="status"><option>Ativo</option><option>Inativo</option></select></label><label>Cidade principal<input name="city" required /></label><label>Estado<input name="state" value="SP" required /></label>
+        </div></fieldset>
+        <fieldset><legend>2. Dados gerais</legend><div class="form-section-grid">
+          <label>Tipo de cliente<select name="clientType"><option>Shopping</option><option>Varejo</option><option>Estacionamento</option><option>Corporativo</option></select></label><label>Entrada na rede<input name="networkEntryDate" type="date" value="2026-08-21" /></label><label>Imagem principal (URL)<input name="folderImage" placeholder="https://..." /></label><label>Tarifa base (R$/kWh)<input name="pricePerKwh" type="number" step="0.01" value="2.95" /></label><label class="form-span">Observacoes<textarea name="notes" rows="3"></textarea></label><label class="form-span">Informacoes internas<textarea name="internalInformation" rows="3"></textarea></label>
+        </div></fieldset>
+        <fieldset><legend>3. Endereco administrativo</legend><div class="form-section-grid">
+          <label>Endereco<input name="address" required /></label><label>Numero<input name="number" required /></label><label>Complemento<input name="complement" /></label><label>CEP<input name="zipCode" required /></label>
+        </div></fieldset>
+        <fieldset><legend>4. Conta do estabelecimento</legend><div class="form-section-grid">
+          <label>Nome do gestor<input name="accountName" required /></label><label>Email de acesso<input name="accountEmail" type="email" required /></label><label>Senha temporaria<input name="accountPassword" required /></label><label>Status da conta<select name="accountStatus"><option>Ativo</option><option>Inativo</option></select></label>
+        </div></fieldset>
+        <fieldset><legend>5. Governanca</legend><div class="form-section-grid"><label class="form-span">Motivo do cadastro<input name="reason" value="Expansao da estrutura do cliente" required /></label></div></fieldset>
+        <div class="form-actions"><a class="ghost-button" href="#/mvp/establishments">Cancelar</a><button type="submit">Criar estabelecimento</button></div>
+      </form>
+    </section>`;
+}
+
+function globalLocationsPage(state, context) {
+  const establishmentFilter = state.ui.networkEstablishmentFilter ?? 'all';
+  const statusFilter = state.ui.networkLocationStatusFilter ?? 'all';
+  const summaries = state.locations
+    .filter((location) => establishmentFilter === 'all' || location.establishmentId === establishmentFilter)
+    .filter((location) => statusFilter === 'all' || location.status === statusFilter)
+    .map((location) => locationMetrics(state, location.id))
+    .filter(Boolean);
+  return `
+    <section class="surface panel sems-list-page">
+      ${sectionHeader({ title: 'Pontos de Recarga', subtitle: 'Mapa e blocos de todos os locais fisicos da rede.' })}
+      <form class="inline-form" data-form="network-location-filters"><label>Estabelecimento<select name="establishmentId"><option value="all">Todos</option>${state.establishments.map((item) => `<option value="${item.id}" ${item.id === establishmentFilter ? 'selected' : ''}>${item.name}</option>`).join('')}</select></label><label>Status<select name="status"><option value="all">Todos</option><option value="Ativo" ${statusFilter === 'Ativo' ? 'selected' : ''}>Ativo</option><option value="Inativo" ${statusFilter === 'Inativo' ? 'selected' : ''}>Inativo</option></select></label><button type="submit">Filtrar</button></form>
+      <div class="network-view-tabs"><span class="is-active">Blocos</span><a href="#/mvp/overview">Mapa</a></div>
+      <div class="network-location-grid">${summaries.map((summary) => locationCard(summary, summary.establishment.id)).join('') || '<p>Nenhum ponto encontrado.</p>'}</div>
+    </section>`;
+}
+
+function establishmentCenterPage(state, context) {
+  const metrics = context.estMetrics;
+  const accounts = getAccountsByEstablishment(state, metrics.establishment.id);
+  return `
+    <section class="entity-hero"><img src="${metrics.establishment.folderImage || assets.plant}" alt="${metrics.establishment.name}" /><div><span>ESTABELECIMENTO</span><h2>${metrics.establishment.name}</h2><p>${metrics.establishment.corporateName} · ${metrics.establishment.city}/${metrics.establishment.state}</p><div class="entity-hero-stats"><strong>${metrics.locations.length} pontos</strong><strong>${metrics.chargers.length} carregadores</strong><strong>${metrics.establishment.status}</strong><strong>${accounts[0]?.email ?? 'Sem conta'}</strong></div></div></section>
+    <nav class="entity-tabs"><a href="#est-summary">Resumo</a><a class="is-active" href="#est-points">Pontos</a><a href="#est-accounts">Contas de acesso</a><a href="#est-operation">Operacao</a><a href="#est-history">Historico</a></nav>
+    <section id="est-points" class="surface panel sems-list-page">${sectionHeader({ title: 'Pontos do estabelecimento', subtitle: 'Locais fisicos entregues e administrados pela GoodWe.', action: `<a class="sems-primary-action" href="#/mvp/new-location?est=${metrics.establishment.id}">Cadastrar novo ponto</a>` })}<div class="network-location-grid">${metrics.locationSummaries.map((summary) => locationCard(summary, metrics.establishment.id)).join('') || '<p>Nenhum ponto cadastrado. Use o botao acima para iniciar a estrutura.</p>'}</div></section>
+    <section id="est-accounts" class="surface panel sems-list-page">${sectionHeader({ title: 'Contas de acesso', subtitle: 'Gestores vinculados exclusivamente a este estabelecimento.' })}${simpleTable({ columns: ['Nome', 'Email', 'Status', 'Perfil', 'Ultimo acesso'], rows: accounts.map((account) => { const user = state.users.find((item) => item.id === account.userId); return [user?.name ?? '--', account.email, badge(account.status === 'Ativo' ? 'available' : 'offline'), account.profile, account.lastAccess ?? 'Primeiro acesso']; }) })}<details class="admin-details"><summary>Criar conta de gestor</summary><form class="simulator-grid" data-form="create-establishment-account"><input type="hidden" name="establishmentId" value="${metrics.establishment.id}" /><label>Nome<input name="name" required /></label><label>Email<input name="email" type="email" required /></label><label>Senha temporaria<input name="password" required /></label><label>Cargo<input name="role" /></label><label>Telefone<input name="phone" /></label><label>Status<select name="status"><option>Ativo</option><option>Inativo</option></select></label><button type="submit">Criar conta</button></form></details></section>
+    <section class="surface panel account-management"><h3>Administrar contas</h3><div class="account-action-grid">${accounts.map((account) => `<div><span>${account.email}</span><button class="ghost-button" data-action="toggle-account-status" data-account-id="${account.id}" data-status="${account.status === 'Ativo' ? 'Inativo' : 'Ativo'}">${account.status === 'Ativo' ? 'Desativar' : 'Reativar'}</button><button class="ghost-button" data-action="reset-account-password" data-account-id="${account.id}">Redefinir senha</button></div>`).join('')}</div></section>
+    <section id="est-operation" class="surface panel"><div class="kpi-grid four-cols">${kpiCard({ label: 'Disponiveis', value: metrics.available, help: 'na rede do cliente' })}${kpiCard({ label: 'Em uso', value: metrics.inUse, help: 'agora', accent: 'danger' })}${kpiCard({ label: 'Sessoes ativas', value: metrics.activeSessions.length, help: 'operacao' })}${kpiCard({ label: 'Receita', value: formatMoney(metrics.monthRevenue), help: 'acumulado' })}</div></section>
+    <section id="est-history" class="surface panel sems-list-page">${sectionHeader({ title: 'Historico administrativo', subtitle: 'Transferencias e alteracoes estruturais.' })}${simpleTable({ columns: ['Carregador', 'Origem', 'Destino', 'Responsavel', 'Data'], rows: state.chargerMovements.filter((item) => item.fromEstablishmentId === metrics.establishment.id || item.toEstablishmentId === metrics.establishment.id).map((item) => [item.chargerId, getLocationById(state, item.fromLocationId)?.name ?? '--', getLocationById(state, item.toLocationId)?.name ?? '--', item.responsible ?? 'GoodWe', formatDateTime(item.changedAt)]) })}</section>`;
+}
+
+function newLocationPage(state, context) {
+  const establishment = context.establishment;
+  return `<section class="surface panel entity-form-page">${sectionHeader({ title: 'Cadastrar novo ponto', subtitle: `Estabelecimento responsavel: ${establishment.name}` })}<form class="entity-form" data-form="create-location"><input type="hidden" name="establishmentId" value="${establishment.id}" />
+    <fieldset><legend>1. Identificacao</legend><div class="form-section-grid"><label>Nome do ponto<input name="name" required /></label><label>Estabelecimento<input value="${establishment.name}" disabled /></label><label class="form-span">Descricao<textarea name="description"></textarea></label></div></fieldset>
+    <fieldset><legend>2. Localizacao</legend><div class="form-section-grid"><label>Endereco<input name="address" required /></label><label>Numero<input name="number" required /></label><label>Complemento<input name="complement" /></label><label>CEP<input name="zipCode" required /></label><label>Cidade<input name="city" required /></label><label>Estado<input name="state" value="SP" required /></label></div></fieldset>
+    <fieldset><legend>3. Imagens do ponto</legend><div class="form-section-grid"><label class="form-span">Imagem de capa (URL)<input name="coverImage" placeholder="https://..." /></label><label>Galeria: fachada (URL)<input name="galleryImage1" /></label><label>Galeria: carregadores (URL)<input name="galleryImage2" /></label></div></fieldset>
+    <fieldset><legend>4. Operacao</legend><div class="form-section-grid"><label>Horario de funcionamento<input name="operatingHours" value="24 horas" /></label><label>Status<select name="status"><option>Ativo</option><option>Inativo</option></select></label><label class="form-span">Observacoes<textarea name="operationalNotes"></textarea></label><input type="hidden" name="initialChargers" value="0" /></div></fieldset>
+    <div class="form-actions"><a class="ghost-button" href="#/mvp/establishment?est=${establishment.id}">Cancelar</a><button type="submit">Salvar ponto</button></div></form></section>`;
+}
+
+function chargerVisualCard(state, charger, context, monitorOnly) {
+  const active = state.sessions.find((session) => session.chargerId === charger.id && session.status === 'active');
+  return `<article class="charger-visual-card"><img src="${charger.image || assets.charger}" alt="${charger.model}" /><div><div class="network-card-title"><h3>${charger.internalId || charger.id}</h3>${badge(charger.status)}</div><p>${charger.model} · ${charger.powerKw} kW</p><p>${active ? `Sessao ${active.id} · ${active.durationMinutes} min` : 'Sem sessao ativa'}</p><div class="network-card-meta"><span>Health ${charger.healthScore ?? 92}/100</span><span>${formatNumber(charger.todayEnergyKwh)} kWh hoje</span></div><a class="ghost-button" href="#/mvp/charger?est=${charger.establishmentId}&loc=${charger.locationId}&charger=${charger.id}">Ver equipamento</a>${monitorOnly ? '' : ''}</div></article>`;
+}
+
+function locationOperationsPage(state, context, monitorOnly) {
+  const summary = context.locationSummary;
+  if (!summary) return '<section class="surface panel"><p>Ponto nao encontrado para este perfil.</p></section>';
+  const energy = summary.energy ?? context.estMetrics.energy;
+  const movements = state.chargerMovements.filter((item) => item.fromLocationId === summary.location.id || item.toLocationId === summary.location.id);
+  return `
+    <section class="entity-hero location-hero"><img src="${summary.location.coverImage || assets.plant}" alt="${summary.location.name}" /><div><span>PONTO DE RECARGA</span><h2>${summary.location.name}</h2><p>${context.establishment.name} · ${summary.location.address}, ${summary.location.number} · ${summary.location.city}/${summary.location.state}</p><div class="entity-hero-stats"><strong>${summary.total} carregadores</strong><strong>${summary.sessionsNow} sessoes ativas</strong><strong>Energia ${energy.state}</strong><strong>Health ${summary.healthScore}/100</strong></div></div></section>
+    <nav class="entity-tabs"><a class="is-active" href="#point-summary">Resumo</a><a href="#point-chargers">Carregadores</a><a href="#point-operation">Operacao</a><a href="#point-energy">Energia</a><a href="#point-history">Historico</a></nav>
+    <section id="point-summary" class="surface panel"><div class="kpi-grid four-cols">${kpiCard({ label: 'Carregadores', value: summary.total, help: 'instalados' })}${kpiCard({ label: 'Disponiveis', value: summary.available, help: 'prontos para uso', accent: 'good' })}${kpiCard({ label: 'Em uso', value: summary.inUse, help: 'agora', accent: 'danger' })}${kpiCard({ label: 'Offline', value: summary.offline, help: 'indisponiveis' })}${kpiCard({ label: 'Sessoes hoje', value: summary.sessionsNow, help: 'ativas' })}${kpiCard({ label: 'Energia entregue', value: `${formatNumber(summary.deliveredMonth)} kWh`, help: 'acumulado' })}${kpiCard({ label: 'Fila', value: summary.waiting, help: 'aguardando' })}${kpiCard({ label: 'Receita', value: formatMoney(summary.monthRevenue), help: 'ponto' })}</div></section>
+    <section id="point-chargers" class="surface panel sems-list-page">${sectionHeader({ title: 'Carregadores instalados', subtitle: 'Equipamentos que pertencem atualmente a este ponto.', action: monitorOnly ? '' : '<a class="sems-primary-action" href="#new-charger">Adicionar carregador</a>' })}<div class="charger-visual-grid">${summary.chargers.map((charger) => chargerVisualCard(state, charger, context, monitorOnly)).join('') || '<p>Nenhum carregador instalado.</p>'}</div>${monitorOnly ? '' : `<details id="new-charger" class="admin-details"><summary>Cadastro de carregador</summary><form class="entity-form" data-form="create-charger"><input type="hidden" name="establishmentId" value="${context.establishment.id}" /><input type="hidden" name="locationId" value="${summary.location.id}" /><fieldset><legend>Identificacao</legend><div class="form-section-grid"><label>Nome do equipamento<input name="identifier" required /></label><label>ID interno<input name="internalId" required /></label><label>Numero de serie<input name="serial" required /></label><label>Patrimonio<input name="assetTag" /></label><label>Modelo<input name="model" list="charger-models" required /><datalist id="charger-models">${[...new Set(state.chargers.map((item) => item.model))].map((model) => `<option value="${model}">`).join('')}</datalist></label></div></fieldset><fieldset><legend>Caracteristicas tecnicas</legend><div class="form-section-grid"><label>Potencia nominal (kW)<input name="powerKw" type="number" min="1" required /></label><label>Numero de portas<input name="ports" type="number" min="1" value="1" /></label><label>Tipo de conexao<input name="connectionType" value="Tipo 2" /></label><label>Firmware<input name="firmware" /></label><label>Status<select name="status"><option value="available">Disponivel</option><option value="offline">Offline</option><option value="reserved">Reservado</option></select></label><label>Data de instalacao<input name="installationDate" type="date" value="2026-08-21" /></label></div></fieldset><fieldset><legend>Garantia e manutencao</legend><div class="form-section-grid"><label>Fim da garantia<input name="warrantyEndDate" type="date" /></label><label>Plano de manutencao<select name="maintenancePlan"><option>Preventiva semestral</option><option>Preventiva trimestral</option><option>Sob demanda</option></select></label><label>Proxima manutencao<input name="nextMaintenanceDate" type="date" /></label><label>Comissionamento<select name="commissioningStatus"><option>Pendente</option><option>Comissionado</option></select></label></div></fieldset><fieldset><legend>Vinculo e imagem</legend><div class="form-section-grid"><label>Estabelecimento<input value="${context.establishment.name}" disabled /></label><label>Ponto<input value="${summary.location.name}" disabled /></label><label class="form-span">Imagem do modelo (URL)<input name="image" /></label><label class="form-span">Dados tecnicos<textarea name="technicalNotes"></textarea></label><label class="form-span">Motivo do cadastro<input name="reason" value="Instalacao de equipamento" required /></label></div></fieldset><div class="form-actions"><button type="submit">Cadastrar carregador</button></div></form></details>`}</section>
+    <section id="point-operation" class="surface panel"><div class="detail-grid"><article><h3>Operacao</h3><p>${summary.sessionsNow} sessoes em andamento</p><p>${summary.waiting} usuarios na fila</p><p>Horario: ${summary.location.operatingHours ?? '24 horas'}</p></article><article><h3>Tarifa</h3><p>${formatMoney(context.establishment.pricePerKwh)}/kWh</p><p>${formatMoney(summary.monthRevenue)} movimentados</p></article></div></section>
+    <section id="point-energy" class="surface panel"><div class="detail-grid"><article><h3>Demanda</h3><p>${formatNumber(energy.demandKw)} kW</p><p>Limite ${formatNumber(energy.contractLimitKw)} kW</p></article><article><h3>Fontes</h3><p>Solar ${formatNumber(energy.solarKw)} kW</p><p>Bateria ${formatNumber(energy.batteryKw)} kW</p></article><article><h3>Carregadores</h3><p>${formatNumber(energy.chargerLoadKw)} kW</p><p>Margem ${formatNumber(energy.marginPercent)}%</p></article></div></section>
+    <section id="point-history" class="surface panel sems-list-page">${sectionHeader({ title: 'Historico do ponto', subtitle: 'Transferencias, eventos e alteracoes.' })}${simpleTable({ columns: ['Carregador', 'Origem', 'Destino', 'Responsavel', 'Data'], rows: movements.map((item) => [item.chargerId, getLocationById(state, item.fromLocationId)?.name ?? '--', getLocationById(state, item.toLocationId)?.name ?? '--', item.responsible ?? 'GoodWe', formatDateTime(item.changedAt)]) })}</section>`;
+}
+
+function chargerDetailPage(state, context, monitorOnly, route) {
+  const chargerId = route.query?.charger;
+  const charger = state.chargers.find((item) => item.id === chargerId && (!monitorOnly || item.establishmentId === context.establishment.id));
+  if (!charger) return '<section class="surface panel"><p>Carregador nao encontrado para este perfil.</p></section>';
+  const location = getLocationById(state, charger.locationId);
+  const sessions = state.sessions.filter((item) => item.chargerId === charger.id);
+  const active = sessions.find((item) => item.status === 'active');
+  return `<section class="charger-detail-hero"><img src="${charger.image || assets.charger}" alt="${charger.model}" /><div><span>CARREGADOR</span><h2>${charger.internalId || charger.id}</h2><p>${charger.model} · ${location?.name} · ${context.establishment.name}</p><div class="entity-hero-stats"><strong>${badge(charger.status)}</strong><strong>${charger.powerKw} kW</strong><strong>Health ${charger.healthScore ?? 92}/100</strong></div></div></section><section class="surface panel"><div class="detail-grid"><article><h3>Resumo</h3><p>Potencia atual ${formatNumber(charger.currentPowerKw)} kW</p><p>${formatNumber(charger.todayEnergyKwh)} kWh hoje</p><p>Utilizacao ${charger.utilizationPercent}%</p></article><article><h3>Sessao atual</h3><p>${active?.driverName ?? 'Sem sessao ativa'}</p><p>${active ? `${active.durationMinutes} min · ${formatMoney(active.consumedAmount)}` : 'Aguardando uso'}</p></article><article><h3>Inteligencia</h3><p>${charger.healthScore < 75 ? 'Anomalia detectada: verificar queda de potencia e comunicacao.' : 'Comportamento dentro do padrao esperado.'}</p><p>Risco operacional ${charger.healthScore < 75 ? 'alto' : 'baixo'}.</p></article></div></section><section class="surface panel sems-list-page">${sectionHeader({ title: 'Historico de sessoes', subtitle: 'Uso e pagamentos deste equipamento.' })}${simpleTable({ columns: ['Sessao', 'Motorista', 'Inicio', 'Energia', 'Valor', 'Status'], rows: sessions.map((item) => [item.id, item.driverName, formatDateTime(item.startedAt), `${formatNumber(item.energyKwh)} kWh`, formatMoney(item.finalAmount ?? item.consumedAmount), badge(item.status)]) })}</section>${monitorOnly ? '' : `<section class="surface panel"><details class="admin-details"><summary>Transferir carregador</summary><form class="simulator-grid" data-form="transfer-charger"><input type="hidden" name="chargerId" value="${charger.id}" /><label>Ponto de destino<select name="toLocationId">${state.locations.filter((item) => item.id !== charger.locationId).map((item) => `<option value="${item.id}">${getEstablishmentById(state, item.establishmentId)?.name} · ${item.name}</option>`).join('')}</select></label><label>Motivo<input name="reason" value="Transferencia operacional" /></label><label>Responsavel<input name="responsible" value="GoodWe" /></label><button type="submit">Confirmar transferencia</button></form></details></section>`}`;
+}
+
+function settingsPage(state) {
+  return `<section class="surface panel">${sectionHeader({ title: 'Configuracoes', subtitle: 'Parametros gerais e integracoes da plataforma.' })}<div class="settings-list"><div><strong>Google Maps</strong><span>Chave carregada por variavel local; nao e exposta no repositorio.</span></div><div><strong>Persistencia</strong><span>Dados compartilhados entre perfis no armazenamento local.</span></div><div><strong>Perfis</strong><span>${state.accounts.length} contas com escopo por funcao e estabelecimento.</span></div></div></section>`;
+}
+
 export function renderMvpManagerPage(state, route) {
   const tab = route.tab ?? 'overview';
   const context = resolveContext(state, route);
   const profile = context.profile;
 
   if (!context.establishment) {
-    if (profile === AUTH_PROFILES.GOODWE && (tab === 'overview' || tab === 'establishments')) {
+    if (profile === AUTH_PROFILES.GOODWE && ['overview', 'clients', 'new-client', 'client', 'establishments', 'new-establishment', 'locations', 'installations', 'installation', 'contracts', 'contract', 'finance', 'operations', 'support', 'ticket', 'audit', 'expansion', 'settings'].includes(tab)) {
+      const emptyGoodweContent = tab === 'new-establishment'
+        ? newEstablishmentPage(state, route)
+        : tab === 'clients'
+          ? clientsPage(state)
+          : tab === 'new-client'
+            ? newClientPage()
+            : tab === 'client'
+              ? clientDetailPage(state, route)
+        : tab === 'establishments'
+          ? establishmentCatalogPage(state)
+          : tab === 'locations'
+            ? globalLocationsPage(state, context)
+            : tab === 'installations'
+              ? installationsPage(state)
+              : tab === 'installation'
+                ? installationDetailPage(state, route)
+                : tab === 'contracts'
+                  ? contractsPage(state)
+                  : tab === 'contract'
+                    ? contractDetailPage(state, route)
+                    : tab === 'finance'
+                      ? financePage(state)
+                      : tab === 'operations'
+                        ? operationsPage(state)
+                        : tab === 'support'
+                          ? supportPage(state)
+                          : tab === 'ticket'
+                            ? ticketDetailPage(state, route)
+                            : tab === 'audit'
+                              ? auditPage(state)
+                              : tab === 'expansion'
+                                ? expansionPage(state)
+                                : tab === 'settings'
+                                  ? enterpriseSettingsPage(state)
+                                  : networkOverviewPage(state);
       return {
         html: renderDesktopShell({
           activePath: tab,
           menu: goodweMenu,
-          content: goodweOverview(state),
+          content: emptyGoodweContent,
           profile: 'GOODWE',
           title: 'ChargeGrid Intelligence GoodWe',
           subtitle: 'Fluxo limpo: comece criando estabelecimentos, acessos e carregadores do zero.',
@@ -1382,17 +1584,43 @@ export function renderMvpManagerPage(state, route) {
 
   if (isGoodwe) {
     if (tab === 'overview') {
-      content = goodweOverview(state);
+      content = networkOverviewPage(state);
+    } else if (tab === 'clients') {
+      content = clientsPage(state);
+    } else if (tab === 'new-client') {
+      content = newClientPage();
+    } else if (tab === 'client') {
+      content = clientDetailPage(state, route);
     } else if (tab === 'establishments') {
-      content = goodweEstablishmentsPage(state);
+      content = establishmentCatalogPage(state);
+    } else if (tab === 'new-establishment') {
+      content = newEstablishmentPage(state, route);
     } else if (tab === 'establishment') {
-      content = establishmentArea(state, context);
+      content = establishmentCenterPage(state, context);
+    } else if (tab === 'locations') {
+      content = globalLocationsPage(state, context);
+    } else if (tab === 'new-location') {
+      content = newLocationPage(state, context);
     } else if (tab === 'location') {
-      content = locationDetail(state, context, false);
+      content = locationOperationsPage(state, context, false);
+    } else if (tab === 'charger') {
+      content = chargerDetailPage(state, context, false, route);
     } else if (tab === 'chargers') {
       content = chargersSection(state, context, true);
     } else if (tab === 'sessions') {
       content = sessionsSection(state, context);
+    } else if (tab === 'operations') {
+      content = operationsPage(state);
+    } else if (tab === 'installations') {
+      content = installationsPage(state);
+    } else if (tab === 'installation') {
+      content = installationDetailPage(state, route);
+    } else if (tab === 'contracts') {
+      content = contractsPage(state);
+    } else if (tab === 'contract') {
+      content = contractDetailPage(state, route);
+    } else if (tab === 'finance') {
+      content = financePage(state);
     } else if (tab === 'energy') {
       content = energySection(context);
     } else if (tab === 'pricing') {
@@ -1401,6 +1629,16 @@ export function renderMvpManagerPage(state, route) {
       content = aiSection(state, context);
     } else if (tab === 'reports') {
       content = reportsSection(state, context);
+    } else if (tab === 'support') {
+      content = supportPage(state);
+    } else if (tab === 'ticket') {
+      content = ticketDetailPage(state, route);
+    } else if (tab === 'audit') {
+      content = auditPage(state);
+    } else if (tab === 'expansion') {
+      content = expansionPage(state);
+    } else if (tab === 'settings') {
+      content = enterpriseSettingsPage(state);
     } else {
       content = defaultSection(context);
     }
@@ -1410,19 +1648,35 @@ export function renderMvpManagerPage(state, route) {
     } else if (tab === 'locations') {
       content = locationsMonitor(context);
     } else if (tab === 'location') {
-      content = locationDetail(state, context, true);
+      content = locationOperationsPage(state, context, true);
+    } else if (tab === 'charger') {
+      content = chargerDetailPage(state, context, true, route);
     } else if (tab === 'chargers') {
       content = chargersSection(state, context, false);
     } else if (tab === 'sessions') {
       content = sessionsSection(state, context);
+    } else if (tab === 'operations') {
+      content = operationsPage(state, context.establishment.id);
     } else if (tab === 'energy') {
       content = energySection(context);
     } else if (tab === 'pricing') {
       content = pricingSection(context);
+    } else if (tab === 'finance' || tab === 'invoices') {
+      content = financePage(state, context.establishment.id);
+    } else if (tab === 'contract') {
+      content = contractsPage(state, context.establishment.id);
+    } else if (tab === 'support') {
+      content = supportPage(state);
+    } else if (tab === 'ticket') {
+      content = ticketDetailPage(state, route);
+    } else if (tab === 'documents') {
+      content = documentsPage(state);
     } else if (tab === 'ai') {
       content = aiSection(state, context);
     } else if (tab === 'reports') {
       content = reportsSection(state, context);
+    } else if (tab === 'settings') {
+      content = enterpriseSettingsPage(state, context.establishment.id);
     } else {
       content = establishmentOverview(context);
     }

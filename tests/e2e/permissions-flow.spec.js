@@ -9,6 +9,7 @@ async function login(page, email, password) {
 }
 
 async function createCharger(page, values) {
+  await page.getByText('Cadastro de carregador', { exact: true }).click();
   const form = page.locator('[data-form="create-charger"]');
   await form.locator('input[name="identifier"]').fill(values.identifier);
   await form.locator('input[name="internalId"]').fill(values.internalId);
@@ -24,7 +25,9 @@ test('GoodWe cadastra local e carregadores, estabelecimento recebe tudo automati
   await expect(page).toHaveURL(/#\/mvp\/overview/);
 
   await page.goto('/#/mvp/establishment?est=est-fiap');
-  await expect(page.getByTestId('goodwe-establishment-page')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Shopping FIAP', exact: true })).toBeVisible();
+
+  await page.goto('/#/mvp/new-location?est=est-fiap');
 
   const createLocationForm = page.locator('[data-form="create-location"]');
   await createLocationForm.locator('input[name="name"]').fill('Shopping FIAP Paulista Demo');
@@ -36,7 +39,7 @@ test('GoodWe cadastra local e carregadores, estabelecimento recebe tudo automati
   await createLocationForm.locator('button[type="submit"]').click();
 
   await expect(page).toHaveURL(/#\/mvp\/location\?est=est-fiap&loc=/);
-  await expect(page.getByTestId('mvp-location-detail-panel')).toContainText('Shopping FIAP Paulista Demo');
+  await expect(page.getByRole('heading', { name: 'Shopping FIAP Paulista Demo', exact: true })).toBeVisible();
 
   const hash = new URL(page.url()).hash;
   const query = hash.includes('?') ? hash.split('?')[1] : '';
@@ -62,8 +65,8 @@ test('GoodWe cadastra local e carregadores, estabelecimento recebe tudo automati
     installationDate: '2026-08-18'
   });
 
-  await expect(page.getByTestId('mvp-location-chargers')).toContainText('CG-CARREGADOR06DEMO');
-  await expect(page.getByTestId('mvp-location-chargers')).toContainText('CG-CARREGADOR07DEMO');
+  await expect(page.getByText('FIAP-PAU-06', { exact: true })).toBeVisible();
+  await expect(page.getByText('FIAP-PAU-07', { exact: true })).toBeVisible();
 
   await page.goto('/#/logout');
 
@@ -75,12 +78,12 @@ test('GoodWe cadastra local e carregadores, estabelecimento recebe tudo automati
   await expect(page.getByTestId('establishment-locations-panel')).toContainText('Shopping FIAP Paulista Demo');
 
   await page.goto(`/#/mvp/location?est=est-fiap&loc=${locationId}`);
-  await expect(page.getByTestId('mvp-location-detail-panel')).toContainText('Shopping FIAP Paulista Demo');
-  await expect(page.getByTestId('mvp-location-chargers')).toContainText('CG-CARREGADOR06DEMO');
-  await expect(page.getByTestId('mvp-location-chargers')).toContainText('CG-CARREGADOR07DEMO');
+  await expect(page.getByRole('heading', { name: 'Shopping FIAP Paulista Demo', exact: true })).toBeVisible();
+  await expect(page.getByText('FIAP-PAU-06', { exact: true })).toBeVisible();
+  await expect(page.getByText('FIAP-PAU-07', { exact: true })).toBeVisible();
 
   await expect(page.getByText('Cadastrar local')).toHaveCount(0);
-  await expect(page.getByText('Cadastrar carregador')).toHaveCount(0);
+  await expect(page.getByText('Adicionar carregador')).toHaveCount(0);
   await expect(page.getByText('Criar conta do estabelecimento')).toHaveCount(0);
   await expect(page.getByText('Transferir carregador')).toHaveCount(0);
 

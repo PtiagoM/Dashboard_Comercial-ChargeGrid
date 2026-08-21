@@ -66,6 +66,10 @@ const users = [
 const contracts = [
   {
     id: 'ctr-default',
+    clientId: 'cli-fiap',
+    establishmentId: 'est-fiap',
+    code: 'CG-CTR-2026-001',
+    name: 'ChargeGrid Performance',
     model: 'Hibrido',
     monthlyFee: 0,
     perActiveCharger: 0,
@@ -74,13 +78,78 @@ const contracts = [
     marginSharePercent: 8,
     startDate: '2026-01-01',
     renewalDate: '2027-01-01',
-    status: 'Ativo'
+    status: 'Ativo',
+    billingCycle: 'Mensal',
+    paymentTermsDays: 15,
+    slaHours: 8,
+    notes: 'Contrato demonstrativo com compartilhamento de receita.'
   }
+];
+
+const clients = [
+  {
+    id: 'cli-fiap',
+    name: 'Rede FIAP',
+    corporateName: 'FIAP Eco Smart Group S.A.',
+    document: '12.345.678/0001-90',
+    segment: 'Shopping e educacao',
+    tier: 'Enterprise',
+    lifecycle: 'Operacao',
+    status: 'Ativo',
+    healthScore: 92,
+    owner: 'Marina Alves',
+    primaryContactId: 'contact-fiap-01',
+    city: 'Sao Paulo',
+    state: 'SP',
+    image: '/assets/sems/plants/136287ad-ae2c-4034-bb53-015701b5fe9d.jpg',
+    createdAt: '2026-01-12T10:00:00-03:00'
+  },
+  {
+    id: 'cli-mercadox',
+    name: 'Rede MercadoX',
+    corporateName: 'MercadoX Mobilidade Ltda.',
+    document: '98.765.432/0001-10',
+    segment: 'Varejo',
+    tier: 'Growth',
+    lifecycle: 'Expansao',
+    status: 'Ativo',
+    healthScore: 74,
+    owner: 'Rafael Nunes',
+    primaryContactId: 'contact-mercadox-01',
+    city: 'Sao Paulo',
+    state: 'SP',
+    image: '/assets/sems/plants/136287ad-ae2c-4034-bb53-015701b5fe9d.jpg',
+    createdAt: '2026-03-05T14:00:00-03:00'
+  },
+  {
+    id: 'cli-goodwe-global',
+    name: 'GoodWe Global Mobility',
+    corporateName: 'GoodWe Technologies Co., Ltd.',
+    document: 'GLOBAL-GW-001',
+    segment: 'Energia e mobilidade',
+    tier: 'Strategic',
+    lifecycle: 'Operacao',
+    status: 'Ativo',
+    healthScore: 96,
+    owner: 'Global Operations',
+    primaryContactId: 'contact-goodwe-01',
+    city: 'Suzhou',
+    state: 'Jiangsu',
+    image: '/assets/sems/plants/136287ad-ae2c-4034-bb53-015701b5fe9d.jpg',
+    createdAt: '2025-11-20T09:00:00-03:00'
+  }
+];
+
+const contacts = [
+  { id: 'contact-fiap-01', clientId: 'cli-fiap', name: 'Gestora FIAP', role: 'Gestora de mobilidade', email: 'estabelecimento@teste.com', phone: '+55 11 90000-2222', primary: true },
+  { id: 'contact-mercadox-01', clientId: 'cli-mercadox', name: 'Marina Costa', role: 'Operacoes', email: 'operacao@mercadox.com.br', phone: '+55 11 3333-2000', primary: true },
+  { id: 'contact-goodwe-01', clientId: 'cli-goodwe-global', name: 'Global Operations', role: 'Network Operations', email: 'global.ops@goodwe.example', phone: '+86 512 0000-1000', primary: true }
 ];
 
 const establishments = [
   {
     id: 'est-fiap',
+    clientId: 'cli-fiap',
     name: 'Shopping FIAP',
     corporateName: 'FIAP Eco Smart Hub Ltda.',
     cnpj: '12.345.678/0001-90',
@@ -98,6 +167,7 @@ const establishments = [
   },
   {
     id: 'est-mercadox',
+    clientId: 'cli-mercadox',
     name: 'MercadoX Pinheiros',
     corporateName: 'MercadoX Mobilidade Ltda.',
     cnpj: '98.765.432/0001-10',
@@ -115,6 +185,7 @@ const establishments = [
   },
   {
     id: 'est-goodwe-california',
+    clientId: 'cli-goodwe-global',
     name: 'GoodWe California Hub',
     corporateName: 'GoodWe Mobility USA Inc.',
     cnpj: 'US-CA-0001',
@@ -132,6 +203,7 @@ const establishments = [
   },
   {
     id: 'est-goodwe-europe',
+    clientId: 'cli-goodwe-global',
     name: 'GoodWe Europe Center',
     corporateName: 'GoodWe Europe GmbH',
     cnpj: 'DE-BE-0001',
@@ -149,6 +221,7 @@ const establishments = [
   },
   {
     id: 'est-goodwe-shanghai',
+    clientId: 'cli-goodwe-global',
     name: 'GoodWe Shanghai Lab',
     corporateName: 'GoodWe Smart Energy China',
     cnpj: 'CN-SH-0001',
@@ -253,6 +326,13 @@ const locations = [
     status: 'Ativo'
   }
 ];
+
+locations.forEach((location) => {
+  location.coverImage = '/assets/sems/plants/136287ad-ae2c-4034-bb53-015701b5fe9d.jpg';
+  location.gallery = [];
+  location.operatingHours = '24 horas';
+  location.operationalNotes = '';
+});
 
 const chargers = [
   {
@@ -383,6 +463,15 @@ const chargers = [
   }
 ];
 
+chargers.forEach((charger) => {
+  charger.assetTag = charger.internalId;
+  charger.warrantyEndDate = '2029-08-01';
+  charger.maintenancePlan = 'Preventiva semestral';
+  charger.nextMaintenanceDate = '2027-02-01';
+  charger.commissioningStatus = 'Comissionado';
+  charger.healthScore = charger.status === 'offline' ? 63 : Math.max(82, 100 - Math.round((charger.utilizationPercent ?? 0) / 8));
+});
+
 const sessions = [
   {
     id: 'S-ACT-0001',
@@ -461,6 +550,20 @@ const queues = [
   }
 ];
 
+const payments = sessions.map((session, index) => ({
+  id: `PAY-${String(index + 1).padStart(4, '0')}`,
+  sessionId: session.id,
+  establishmentId: session.establishmentId,
+  locationId: session.locationId,
+  driverId: session.driverId,
+  method: session.payment.method,
+  status: session.payment.status,
+  authorizedAmount: session.limitAmount,
+  capturedAmount: session.finalAmount ?? session.consumedAmount,
+  createdAt: session.startedAt,
+  updatedAt: session.endedAt ?? demoNow
+}));
+
 const energyByEstablishment = {
   'est-fiap': {
     demandKw: 168,
@@ -529,6 +632,24 @@ const energyByEstablishment = {
   }
 };
 
+const energyByLocation = Object.fromEntries(
+  locations.map((location) => {
+    const source = energyByEstablishment[location.establishmentId];
+    const siblingCount = Math.max(
+      1,
+      locations.filter((item) => item.establishmentId === location.establishmentId).length
+    );
+    const snapshot = JSON.parse(JSON.stringify(source));
+    snapshot.demandKw = Math.round((source.demandKw / siblingCount) * 100) / 100;
+    snapshot.contractLimitKw = Math.round((source.contractLimitKw / siblingCount) * 100) / 100;
+    snapshot.chargerLoadKw = Math.round((source.chargerLoadKw / siblingCount) * 100) / 100;
+    snapshot.baseLoadKw = Math.round((source.baseLoadKw / siblingCount) * 100) / 100;
+    snapshot.solarKw = Math.round((source.solarKw / siblingCount) * 100) / 100;
+    snapshot.batteryKw = Math.round((source.batteryKw / siblingCount) * 100) / 100;
+    return [location.id, snapshot];
+  })
+);
+
 const financeLedger = [
   {
     id: 'FIN-0001',
@@ -565,6 +686,91 @@ const driverDiscovery = [
   }
 ];
 
+const installations = [
+  {
+    id: 'ins-fiap-aclimacao',
+    clientId: 'cli-fiap',
+    establishmentId: 'est-fiap',
+    locationId: 'loc-fiap-aclimacao',
+    code: 'CG-IMP-2026-001',
+    status: 'Concluida',
+    progress: 100,
+    owner: 'Equipe Field Service SP',
+    plannedStart: '2026-07-20',
+    plannedEnd: '2026-08-03',
+    actualEnd: '2026-08-03',
+    checklist: [
+      { id: 'survey', label: 'Vistoria tecnica', done: true },
+      { id: 'energy', label: 'Validacao eletrica', done: true },
+      { id: 'civil', label: 'Infraestrutura civil', done: true },
+      { id: 'devices', label: 'Instalacao dos equipamentos', done: true },
+      { id: 'commissioning', label: 'Comissionamento', done: true },
+      { id: 'handover', label: 'Aceite do cliente', done: true }
+    ]
+  },
+  {
+    id: 'ins-mercadox-pinheiros',
+    clientId: 'cli-mercadox',
+    establishmentId: 'est-mercadox',
+    locationId: 'loc-mercadox-pinheiros',
+    code: 'CG-IMP-2026-002',
+    status: 'Em acompanhamento',
+    progress: 83,
+    owner: 'Equipe Field Service SP',
+    plannedStart: '2026-07-01',
+    plannedEnd: '2026-07-24',
+    actualEnd: '',
+    checklist: [
+      { id: 'survey', label: 'Vistoria tecnica', done: true },
+      { id: 'energy', label: 'Validacao eletrica', done: true },
+      { id: 'civil', label: 'Infraestrutura civil', done: true },
+      { id: 'devices', label: 'Instalacao dos equipamentos', done: true },
+      { id: 'commissioning', label: 'Comissionamento', done: true },
+      { id: 'handover', label: 'Aceite do cliente', done: false }
+    ]
+  }
+];
+
+const supportTickets = [
+  {
+    id: 'ticket-0001',
+    code: 'SUP-2026-0001',
+    clientId: 'cli-mercadox',
+    establishmentId: 'est-mercadox',
+    locationId: 'loc-mercadox-pinheiros',
+    chargerId: 'CG-MX-01',
+    category: 'Conectividade',
+    severity: 'Alta',
+    title: 'Carregador sem comunicacao',
+    description: 'Equipamento offline desde 16:30. Necessaria verificacao de rede local.',
+    status: 'Em atendimento',
+    slaDueAt: '2026-08-18T20:30:00-03:00',
+    owner: 'Suporte Nivel 2',
+    requester: 'Marina Costa',
+    createdAt: '2026-08-18T16:42:00-03:00',
+    updates: [{ at: '2026-08-18T17:05:00-03:00', author: 'Suporte Nivel 1', message: 'Diagnostico remoto iniciado.' }]
+  }
+];
+
+const documents = [
+  { id: 'doc-0001', clientId: 'cli-fiap', establishmentId: 'est-fiap', type: 'Contrato', name: 'Contrato ChargeGrid 2026', version: '1.0', status: 'Vigente', updatedAt: '2026-01-12T10:00:00-03:00' },
+  { id: 'doc-0002', clientId: 'cli-fiap', establishmentId: 'est-fiap', locationId: 'loc-fiap-aclimacao', type: 'Instalacao', name: 'Termo de aceite Aclimacao', version: '1.0', status: 'Assinado', updatedAt: '2026-08-03T16:00:00-03:00' }
+];
+
+const notifications = [
+  { id: 'not-0001', profile: AUTH_PROFILES.GOODWE, clientId: 'cli-mercadox', severity: 'Alta', title: 'SLA de conectividade em risco', message: 'O chamado SUP-2026-0001 exige acao antes das 20:30.', read: false, createdAt: '2026-08-18T17:10:00-03:00' },
+  { id: 'not-0002', profile: AUTH_PROFILES.ESTABELECIMENTO, establishmentId: 'est-fiap', severity: 'Info', title: 'Operacao saudavel', message: 'Todos os pontos FIAP estao dentro da margem energetica.', read: false, createdAt: '2026-08-18T17:30:00-03:00' }
+];
+
+const expansionOpportunities = [
+  { id: 'opp-0001', clientId: 'cli-fiap', establishmentId: 'est-fiap', locationId: 'loc-fiap-aclimacao', score: 86, status: 'Qualificada', title: 'Expansao de duas vagas AC', evidence: 'Ocupacao acima de 78% em horarios de pico e fila recorrente.', recommendation: 'Validar capacidade para adicionar dois carregadores de 22 kW.', estimatedMonthlyRevenue: 6800 },
+  { id: 'opp-0002', clientId: 'cli-mercadox', establishmentId: 'est-mercadox', locationId: 'loc-mercadox-pinheiros', score: 54, status: 'Em analise', title: 'Recuperacao antes da expansao', evidence: 'Baixa disponibilidade causada por equipamento offline.', recommendation: 'Restabelecer conectividade e medir a ocupacao por 30 dias.', estimatedMonthlyRevenue: 2100 }
+];
+
+const auditLogs = [
+  { id: 'audit-0001', at: '2026-08-18T16:42:00-03:00', userId: 'user-goodwe-admin', userName: 'Painel Executivo GoodWe', profile: AUTH_PROFILES.GOODWE, action: 'CREATE', entityType: 'supportTicket', entityId: 'ticket-0001', summary: 'Chamado SUP-2026-0001 criado', origin: 'Backoffice', reason: 'Equipamento offline', changes: [] }
+];
+
 export function createDemoState() {
   const seed = {
     auth: {
@@ -575,6 +781,8 @@ export function createDemoState() {
     tickMinutes: 5,
     accounts: DEMO_ACCOUNTS,
     users,
+    clients,
+    contacts,
     establishments,
     locations,
     contracts,
@@ -582,9 +790,20 @@ export function createDemoState() {
     chargerMovements: [],
     sessions,
     queues,
+    payments,
+    alerts: [],
+    predictions: [],
+    events: [],
     energyByEstablishment,
+    energyByLocation,
     financeLedger,
     invoices: [],
+    installations,
+    supportTickets,
+    documents,
+    notifications,
+    expansionOpportunities,
+    auditLogs,
     driverDiscovery,
     simulation: {
       nextPaymentStatus: 'Aprovado',

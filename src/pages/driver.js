@@ -3,11 +3,16 @@ import { formatDateTime, formatMoney, formatNumber } from '../ui/format.js';
 import { badge, sectionHeader, simpleTable } from '../ui/components.js';
 import { renderDriverShell } from '../ui/layouts.js';
 
-function getFiapContext(state) {
-  const establishment = state.establishments.find((item) => item.id === 'est-fiap');
-  const chargers = state.chargers.filter((item) => item.establishmentId === 'est-fiap');
-  const waiting = state.queues.filter((item) => item.establishmentId === 'est-fiap' && item.status === 'waiting').length;
-  return { establishment, chargers, waiting };
+function getDriverLocations(state) {
+  return state.locations
+    .filter((location) => location.status === 'Ativo')
+    .map((location) => {
+      const establishment = state.establishments.find((item) => item.id === location.establishmentId);
+      const chargers = state.chargers.filter((item) => item.locationId === location.id);
+      const waiting = state.queues.filter((item) => item.locationId === location.id && item.status === 'waiting').length;
+      const discovery = state.driverDiscovery.find((item) => item.establishmentId === establishment?.id);
+      return { location, establishment, chargers, waiting, distanceKm: discovery?.distanceKm ?? 6.2 };
+    });
 }
 
 function estimateWaitMinutes(charger, waiting) {
@@ -16,49 +21,45 @@ function estimateWaitMinutes(charger, waiting) {
 }
 
 function homeSection(state, user) {
-  const { establishment, chargers, waiting } = getFiapContext(state);
-
-  const cards = chargers.map((charger) => {
-    const eta = estimateWaitMinutes(charger, waiting);
+  const points = getDriverLocations(state);
+  const cards = points.map(({ location, establishment, chargers, waiting, distanceKm }) => {
+    const available = chargers.filter((charger) => charger.status === 'available').length;
     return `
-      <article class="driver-spot" data-testid="driver-charger-${charger.id}">
-        <div><h3>${charger.id}</h3><p>${charger.model}</p></div>
+      <article class="driver-spot driver-point-card" data-testid="driver-point-${location.id}">
+        <img class="driver-point-cover" src="${location.coverImage || establishment.folderImage}" alt="${location.name}" />
+        <div><h3>${location.name}</h3><p>${establishment.name} · ${location.address}, ${location.number}</p></div>
         <ul>
-          <li><strong>${charger.status === 'available' ? 'Disponivel' : 'Ocupado'}</strong><span>status</span></li>
-          <li><strong>${charger.powerKw} kW</strong><span>potencia</span></li>
+          <li><strong>${available}</strong><span>disponiveis</span></li>
+          <li><strong>${chargers.length - available}</strong><span>ocupados/offline</span></li>
           <li><strong>${formatMoney(establishment.pricePerKwh)}</strong><span>tarifa</span></li>
-          <li><strong>${eta} min</strong><span>tempo estimado</span></li>
+          <li><strong>${distanceKm} km</strong><span>distancia</span></li>
         </ul>
-        <div class="driver-spot-footer">
-          <a class="ghost-button" href="#/quick/charger/${charger.id}">Abrir via QR</a>
-          <a class="ghost-button" href="#/drive/payment?charger=${charger.id}">Selecionar</a>
-        </div>
+        <div class="driver-charger-options">${chargers.map((charger) => `<a class="driver-charger-option" href="#/drive/payment?charger=${charger.id}"><span><strong>${charger.internalId || charger.id}</strong><small>${charger.model} · ${charger.powerKw} kW</small></span><b>${charger.status === 'available' ? 'Disponivel' : `${estimateWaitMinutes(charger, waiting)} min`}</b></a>`).join('') || '<p>Sem carregadores publicos.</p>'}</div>
       </article>`;
   });
 
   return `
     <section class="driver-section" data-testid="drive-home">
-      ${sectionHeader({ title: `Ola, ${user.name.split(' ')[0]}`, subtitle: 'Escolha um carregador para iniciar sua recarga.' })}
-      <article class="surface panel quick-card">
-        <h3>${establishment.name}</h3>
-        <p>${establishment.address}</p>
-        <p><strong>Fila atual:</strong> ${waiting} aguardando</p>
-      </article>
-      <div class="driver-spot-grid" data-testid="drive-charger-list">${cards.join('')}</div>
+      ${sectionHeader({ title: `Ola, ${user.name.split(' ')[0]}`, subtitle: 'Encontre um ponto, confira disponibilidade e escolha o equipamento.' })}
+      <div class="driver-spot-grid" data-testid="drive-charger-list">${cards.join('') || '<p>Nenhum ponto disponivel.</p>'}</div>
     </section>`;
 }
 
 function paymentSection(state, route, user) {
-  const { establishment, chargers } = getFiapContext(state);
+  const chargers = state.chargers;
   const selectedChargerId = route.query?.charger ?? state.ui.selectedChargerId ?? chargers[0]?.id;
   const charger = chargers.find((item) => item.id === selectedChargerId) ?? chargers[0];
+  const establishment = state.establishments.find((item) => item.id === charger.establishmentId);
+  const location = state.locations.find((item) => item.id === charger.locationId);
   const paymentState = state.ui.driverPaymentState ?? { status: 'Aguardando' };
 
   return `
     <section class="driver-section" data-testid="drive-payment">
       ${sectionHeader({ title: 'Pagamento da recarga', subtitle: 'Validacao obrigatoria antes da liberacao da sessao.' })}
       <article class="surface panel quick-card">
+        <img class="driver-payment-cover" src="${location.coverImage || establishment.folderImage}" alt="${location.name}" />
         <ul>
+          <li><strong>Ponto:</strong> ${location.name}</li>
           <li><strong>Carregador:</strong> ${charger.id}</li>
           <li><strong>Status:</strong> ${badge(charger.status)}</li>
           <li><strong>Potencia:</strong> ${charger.powerKw} kW</li>

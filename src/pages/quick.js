@@ -6,7 +6,8 @@ function resolveCharger(state, chargerId) {
   const charger = state.chargers.find((item) => item.id === chargerId);
   if (!charger) return null;
   const establishment = state.establishments.find((item) => item.id === charger.establishmentId);
-  return { charger, establishment };
+  const location = state.locations.find((item) => item.id === charger.locationId);
+  return { charger, establishment, location };
 }
 
 export function renderQuickChargerPage(state, chargerId) {
@@ -23,17 +24,19 @@ export function renderQuickChargerPage(state, chargerId) {
     };
   }
 
-  const { charger, establishment } = resolved;
+  const { charger, establishment, location } = resolved;
 
   const content = `
     <section class="quick-section" data-testid="quick-charger-page">
-      ${sectionHeader({ title: `Carregador ${charger.id}`, subtitle: `${establishment.name} · ${establishment.city}/${establishment.state}` })}
+      ${sectionHeader({ title: location.name, subtitle: `${establishment.name} · ${location.address}, ${location.number}` })}
       <article class="surface panel quick-card">
+        <img class="driver-payment-cover" src="${location.coverImage || establishment.folderImage}" alt="${location.name}" />
         <ul>
+          <li><strong>Carregador:</strong> ${charger.id}</li>
           <li><strong>Status:</strong> ${badge(charger.status)}</li>
           <li><strong>Potencia:</strong> ${charger.powerKw} kW</li>
           <li><strong>Tarifa:</strong> ${formatMoney(establishment.pricePerKwh)}/kWh</li>
-          <li><strong>Fila:</strong> ${state.queues.filter((item) => item.establishmentId === establishment.id && item.status === 'waiting').length}</li>
+          <li><strong>Fila:</strong> ${state.queues.filter((item) => item.locationId === location.id && item.status === 'waiting').length}</li>
         </ul>
         <a class="ghost-button" href="#/quick/payment/${charger.id}" data-testid="quick-go-payment">Continuar para pagamento</a>
       </article>
@@ -63,14 +66,16 @@ export function renderQuickPaymentPage(state, chargerId) {
     };
   }
 
-  const { charger, establishment } = resolved;
+  const { charger, establishment, location } = resolved;
   const paymentState = state.ui.quickPaymentState ?? { status: 'Aguardando' };
 
   const content = `
     <section class="quick-section" data-testid="quick-payment-page">
       ${sectionHeader({ title: 'Pagamento da recarga', subtitle: 'Validacao obrigatoria antes do inicio da sessao.' })}
       <article class="surface panel quick-card">
+        <img class="driver-payment-cover" src="${location.coverImage || establishment.folderImage}" alt="${location.name}" />
         <ul>
+          <li><strong>Ponto:</strong> ${location.name}</li>
           <li><strong>Carregador:</strong> ${charger.id}</li>
           <li><strong>Status:</strong> ${badge(charger.status)}</li>
           <li><strong>Potencia:</strong> ${charger.powerKw} kW</li>
