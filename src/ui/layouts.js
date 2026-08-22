@@ -134,7 +134,7 @@ export function renderAuthShell(content) {
     <div class="auth-shell" data-testid="auth-shell">
       <aside class="auth-brand">
         <img src="${assets.logo}" alt="GoodWe" />
-        <h1>ChargeGrid Intelligence</h1>
+        <h1>CHARGEGRID INTELLIGENCE</h1>
         <p>SEMS+ monitora a operacao energetica. ChargeGrid organiza a operacao comercial da recarga.</p>
         <ul>
           <li>Central GoodWe: visao nacional de rede comercial.</li>
